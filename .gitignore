@@ -1,0 +1,5 @@
+.godot/
+GodotV1/reports/
+.env
+*.key
+*.pfx
