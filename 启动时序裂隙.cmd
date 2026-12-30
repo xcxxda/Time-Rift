@@ -7,7 +7,7 @@ if not exist "%RIFT_NODE%" goto :missing
 if not exist "%GODOT%" (
   if not exist "runtime\Godot.zip" goto :missing
   echo Preparing Godot for the first launch. Please wait...
-  "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "Expand-Archive -LiteralPath 'runtime\Godot.zip' -DestinationPath 'runtime' -Force -ErrorAction Stop"
+  "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; $z=[IO.Compression.ZipFile]::OpenRead('runtime\Godot.zip'); try { [IO.Compression.ZipFileExtensions]::ExtractToFile($z.GetEntry('Godot_v4.8-stable_win64.exe'),'runtime\Godot.tmp', $true); [IO.File]::Move('runtime\Godot.tmp','runtime\Godot_v4.8-stable_win64.exe') } finally { $z.Dispose() }"
   if errorlevel 1 goto :missing
 )
 if not exist "%GODOT%" goto :missing
