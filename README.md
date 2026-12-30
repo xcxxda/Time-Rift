@@ -1,15 +1,9 @@
-# 时序裂隙
+# 时序裂隙 · Windows 64 位试玩版
 
-当前版本位于 [GodotV1](GodotV1/README.md)，双击 [启动时序裂隙.cmd](启动时序裂隙.cmd) 开始游戏。使用 Godot 4.8 可直接打开 [project.godot](GodotV1/project.godot)。
+1. 将下载的 ZIP 完整解压到普通可写文件夹。
+2. 双击根目录的「启动时序裂隙.cmd」。首次启动会在本地展开 Godot，请稍等。
+3. 电脑无需安装 Node.js、Python 或 Godot。不要单独移动启动文件或从压缩包内运行。
 
-根目录原有的网页原型使用早期卡库。V1.0 的卡库、引擎、素材、配置、测试和报告均在 GodotV1 内，互不混用。
+R 反击，F 放弃。主动与反击共享每回合一次机会。[玩法说明](GodotV1/docs/GAME_RULES.md)
 
-## 反击与战斗顺序更新
-
-主动攻击和反击每回合共用一次机会。R 反击，F 放弃并保留机会。悬停目标可预览结果。
-
-运行需要 Godot 4.8、Node.js 和 Python 3。请将 godot、node、python 加入 PATH，或按工程说明配置。
-
-[规则手册](GodotV1/docs/GAME_RULES.md) · [验收报告](GodotV1/docs/COUNTER_V2.md)
-
-![行动时间轴](GodotV1/reports/counter-order.png)
+内含 Godot 4.8 和 Node.js 24.19.0，许可证见 runtime 目录。原版卡库已在打包时通过 Python 校验，修改卡库后会重新要求 Python 3。

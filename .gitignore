@@ -6,3 +6,4 @@ GodotV1/reports/
 .env.*
 __pycache__/
 *.pyc
+/runtime/Godot_v4.8-stable_win64.exe
