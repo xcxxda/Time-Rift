@@ -1,0 +1,123 @@
+{
+  "catalog_version": "1.0-candidate",
+  "card_count": 128,
+  "counts_by_type": {
+    "hero": 8,
+    "minion": 72,
+    "building": 12,
+    "spell": 20,
+    "relic": 10,
+    "equipment": 6
+  },
+  "minion_range_distribution": {
+    "1": 34,
+    "2": 14,
+    "3": 9,
+    "4": 5,
+    "5": 7,
+    "6": 3
+  },
+  "minion_cost_distribution": {
+    "1": 3,
+    "2": 7,
+    "3": 13,
+    "4": 22,
+    "5": 17,
+    "6": 9,
+    "7": 1
+  },
+  "spell_timing_distribution": {
+    "pre_move": 6,
+    "during_move": 7,
+    "attack_phase": 7
+  },
+  "static_bp_audit": {
+    "minion": {
+      "count": 72,
+      "over_budget_count": 0,
+      "outside_85_100_percent_budget_count": 0,
+      "delta_min": -8.8,
+      "delta_max": 0.4,
+      "delta_mean": -2.61,
+      "status": "pass_static_only"
+    },
+    "building": {
+      "count": 12,
+      "over_budget_count": 0,
+      "outside_85_100_percent_budget_count": 0,
+      "delta_min": -7.3,
+      "delta_max": -0.8,
+      "delta_mean": -3.82,
+      "status": "pass_static_only"
+    },
+    "spell": {
+      "count": 20,
+      "over_budget_count": 0,
+      "outside_85_100_percent_budget_count": 0,
+      "delta_min": -6.0,
+      "delta_max": -1.0,
+      "delta_mean": -3.83,
+      "status": "pass_static_only"
+    }
+  },
+  "relic_total_effect_bp": {
+    "relic_spacetime_compass": 14,
+    "relic_war_horn": 12,
+    "relic_soul_lantern": 16,
+    "relic_hourglass_of_fate": 16,
+    "relic_astral_prism": 10,
+    "relic_battlefield_repairer": 12,
+    "relic_war_banner": 10.0,
+    "relic_grave_bell": 8.0,
+    "relic_frost_mirror": 10.0,
+    "relic_warding_seal": 12.0
+  },
+  "simulation_status": "not_run_no_game_engine_in_this_artifact",
+  "win_rate_claim": null,
+  "effect_schema": {
+    "generic_operation_count": 12,
+    "generic_operations": {
+      "increment_counter": 7,
+      "grant_keyword": 25,
+      "modify_stat": 45,
+      "summon": 11,
+      "revive": 3,
+      "deal_damage": 34,
+      "mark": 12,
+      "reflect_damage": 4,
+      "reduce_damage": 2,
+      "restore": 10,
+      "control_movement": 3,
+      "move_unit": 2
+    },
+    "trigger_count": 26,
+    "triggers": {
+      "on_damage_received": 10,
+      "on_evolution": 1,
+      "on_follow_move_success": 15,
+      "on_friendly_minion_death": 5,
+      "on_hero_death": 3,
+      "on_kill": 2,
+      "on_attack": 16,
+      "on_attack_hit": 21,
+      "on_death": 7,
+      "passive": 19,
+      "on_counterattack_hit": 3,
+      "on_summon": 1,
+      "on_attack_received": 1,
+      "on_round_start": 1,
+      "after_attack": 3,
+      "on_attack_phase_start": 1,
+      "on_round_end": 3,
+      "on_round_interval": 1,
+      "on_after_movement": 1,
+      "on_spell_resolution": 15,
+      "on_enemy_enter_hex": 6,
+      "on_enemy_end_move_hex": 4,
+      "on_enemy_end_move_area": 1,
+      "on_relic_activation": 7,
+      "on_equip": 10,
+      "on_divine_shield_removed": 1
+    }
+  }
+}

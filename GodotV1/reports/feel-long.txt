@@ -1,0 +1,18 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+CAP 60 FPS 60.0 frames [16.666, 16.682, 16.748] press+drag [0.099, 0.1, 0.1] release [1.166, 1.227, 1.227] mem 190350653.0
+CAP 120 FPS 120.01 frames [8.332, 8.356, 8.392] press+drag [0.078, 0.082, 0.082] release [1.028, 1.162, 1.162] mem 190350653.0
+CAP 30 FPS 30.0 frames [33.334, 33.353, 33.43] press+drag [0.116, 0.125, 0.125] release [1.078, 1.261, 1.261] mem 190365413.0
+hover ms 99.843
+return ms 199.755
+MATCH 0 round 12.0 result crystal mem 193406235.0 nodes 26.0 orphan 0.0
+MATCH 1 round 12.0 result crystal mem 193406235.0 nodes 26.0 orphan 0.0
+MATCH 2 round 12.0 result crystal mem 193406235.0 nodes 26.0 orphan 0.0
+MATCH 3 round 12.0 result crystal mem 193406235.0 nodes 26.0 orphan 0.0
+MATCH 4 round 12.0 result crystal mem 193406235.0 nodes 26.0 orphan 0.0
+MATCH 5 round 12.0 result crystal mem 193406235.0 nodes 26.0 orphan 0.0
+MATCH 6 round 12.0 result crystal mem 193406235.0 nodes 26.0 orphan 0.0
+MATCH 7 round 12.0 result crystal mem 193406235.0 nodes 26.0 orphan 0.0
+MATCH 8 round 12.0 result crystal mem 193406235.0 nodes 26.0 orphan 0.0
+MATCH 9 round 12.0 result crystal mem 193406235.0 nodes 26.0 orphan 0.0
+BENCH DONE

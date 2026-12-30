@@ -1,0 +1,3 @@
+1103 169 1574 1188 crystal identical
+1105 125 1466 1115 exhaustion identical
+1110 212 2169 1715 crystal identical

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>时序裂隙 · 白板小兵费用试算</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#233632;background:#f4f4ee;font:15px/1.62 "Microsoft YaHei UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1060px;margin:auto;padding:32px 22px 60px}
+header,.line,.row,.num,.sample,.picks{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin-bottom:22px}
+.brand{font-weight:700;font-size:13px;color:#26705e;letter-spacing:.14em}
+h1{font-size:clamp(23px,3vw,30px);letter-spacing:.025em;margin:6px 0}
+h2{font-size:17px;margin:0}p{margin:5px 0 0}.muted,small,footer{color:#62736e;font-size:13px}
+.grid{display:grid;grid-template-columns:1.12fr 1fr;gap:18px;align-items:start}
+.box,details{border:1px solid #dfe4db;border-radius:16px;background:#fffefa;padding:20px 23px}
+button,input,select{font:inherit;color:inherit}button,select{background:white;border:1px solid #d5dfd7;border-radius:8px;cursor:pointer;padding:6px 12px;font-size:13px}
+button:hover{background:#eaf4ea;border-color:#70ab95}button:disabled{opacity:.32;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #45977f;outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(96px,1fr) 128px 66px;padding:13px 0;border-bottom:1px solid #e7eae4}
+.row label{font-weight:650}.row small{display:block;font-size:12px;font-weight:400}
+.row output{color:#236657;text-align:right;font-size:14px;font-weight:700}
+.num{background:#f1f4ed;border-radius:10px;gap:0;justify-content:center;padding:3px}
+.num button{height:32px;width:32px;padding:0;font-size:20px;line-height:1;border:0}
+input[type=number]{width:54px;padding:2px;border:0;text-align:center;background:transparent;appearance:textfield;font-weight:700;font-size:18px}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none}
+.picks{flex-wrap:wrap;justify-content:flex-start;gap:6px;margin-top:16px}.picks button{padding:5px 9px}
+.cost{background:#113f36;color:#f3f7ec;border:0;position:relative}
+.cost small{color:#c2ded2}.cost strong{font-size:50px;line-height:1.24;letter-spacing:-1px}
+.cost .line{align-items:baseline}.cost .line:last-child{flex-wrap:wrap}
+.cost .tag{color:#e4cb8b;font-size:13px}.cost p{color:#deebe3;font-size:14px}
+.meter{display:flex;height:9px;border-radius:4px;gap:3px;margin:14px 0 10px;overflow:hidden}
+.meter i{background:#588076;flex:1}.meter .on{background:#ebcb82}
+.stack{display:grid;gap:15px}
+.hint{font-size:13px;margin-top:10px;background:#f1f4ec;padding:10px 12px;border-radius:8px}
+.rules{display:grid;grid-template-columns:1fr auto;gap:7px 15px;margin:12px 0;font-size:14px}.rules b{text-align:right}
+details{margin:16px 0;padding:15px 22px}summary{font-size:15px;font-weight:650;cursor:pointer}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.choices label{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#eff2ed;border-radius:8px;padding:6px 10px;font-size:13px}.choices select{padding:3px}
+.sample{margin-top:20px}.curve{margin:12px 0 5px;display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+.curve button{background:#f3f4ee;padding:8px 1px;border-color:transparent;color:#516860}
+.curve button b{font:700 21px/1.5 Georgia,serif;display:block;color:#153f34}
+.curve button:hover,.curve button.chosen{border-color:#53997f;background:#e2f2e6}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px;text-align:left;white-space:nowrap}
+td,th{padding:8px;border-bottom:1px solid #e1e8df}th{color:#4c7064;background:#f1f4ef}td:last-child{font-weight:700;color:#175947}
+footer{line-height:1.8}a{color:#206658}
+@media(max-width:760px){main{padding:18px 12px 36px}.grid{grid-template-columns:1fr;gap:12px}.box,details{padding:15px}.curve{grid-template-columns:repeat(4,1fr)}.row{padding:9px 0;grid-template-columns:1fr 113px 44px;gap:5px}.choices{grid-template-columns:1fr 1fr}.row small{font-size:11px}.num button{width:29px}.num input[type=number]{width:43px}.sample{align-items:start;flex-direction:column}.row output{font-size:12px}.cost strong{font-size:35px}}
+@media(max-width:400px){.choices{grid-template-columns:1fr}.row small{max-width:94px}}
+</style></head>
+<body><main>
+<header><div><div class="brand">时序裂隙　/　五维平衡测试</div><h1>白板小兵费用试算</h1>
+<p class="muted">全属性 1 免费。只算新增属性，移动与射程最多 3 格。</p></div></header>
+<div class="grid">
+<section class="box">
+<div class="line"><h2>小兵属性</h2><button id="reset">全部归 1</button></div>
+<div id="rows"></div>
+<div id="templates" class="picks"></div>
+</section>
+<div class="stack">
+<section class="box cost" aria-live="polite">
+<div class="line"><small id="mode">推荐价目</small><span class="tag" id="budget"></span></div>
+<div class="line"><div><strong id="fee">0</strong> 费</div><span id="point"></span></div>
+<div class="meter" id="meter"></div><p id="slack"></p>
+</section>
+<section class="box"><h2>下一点值多少</h2><div class="rules" id="next"></div>
+<p class="muted">每次只加一项。右侧为新增点数和加点后的整卡费用。</p>
+<div id="tip" class="hint"></div>
+</section>
+</div></div>
+<section class="box" style="margin-top:16px">
+<div class="sample" style="margin-top:0"><h2>普通近战参考</h2><small>点击套用攻 / 血，其他三项回到 1</small></div>
+<div class="curve" id="curve"></div>
+<p class="muted">前期优先互换。高费可以多撑一次攻击。对手的攻击达到本卡血量时，即使能反击也无法存活。</p>
+</section>
+<details><summary>调整权重与加价门槛</summary>
+<p class="muted">攻血超过各自门槛后，超出的每点按双倍计。射程分两次收费。自定义只影响试算，测试数据保持原样。</p>
+<div class="choices" id="settings"></div><button id="restore">恢复推荐权重</button>
+</details>
+<details><summary>实测节奏与同费互换</summary>
+<p class="muted">最终攻血加价方案 · 30,000 局。按小兵首次与敌方小兵交战的回合分组。</p>
+<div class="scroll" id="pace"></div>
+<p class="muted" id="paceNote"></p>
+<h2 style="margin-top:22px">基础单价测试</h2><p class="muted">以下 72,000 局在高攻高血加价前运行。表示左侧得分率，越接近 50% 越均衡。平局和截断各计半分。</p>
+<div class="scroll" id="results"></div>
+<h2 style="margin-top:22px">只加一点时的收益</h2><p class="muted">按初始身材分组。每个费用档各强化一张，表内为强化方得分率。</p>
+<div class="scroll" id="probes"></div>
+</details>
+<footer>双方仅使用无词条小兵。每个单位每轮最多反击一次，可在受击时放弃，反击不消耗普攻。<br>本页离线运行，不写入游戏卡库。<a href="GodotV1/reports/vanilla/平衡报告.md">查看完整报告与逐局记录</a></footer>
+</main>
+<script>
+'use strict';
+/*PRICING*/
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const names=['攻击力','血量','移动距离','攻击范围','出手速度'],ids=['a','h','m','r','s'],caps=[99,99,3,3,99]
+const base=[1,1,1,1,1],curve=[[1,1],[2,2],[3,3],[4,4],[5,4],[5,6],[6,6],[6,7]]
+let x=base.slice(),rules=JSON.parse(JSON.stringify(recommended))
+function loadCard(v){x=v.slice();render()}
+function setStat(i,value){
+  const next=Math.min(caps[i],Math.max(1,Math.floor(Number(value)||1)))
+  x[i]=next;render()
+}
+names.forEach((name,i)=>{
+ const row=document.createElement('div');row.className='row'
+ row.innerHTML='<label for="'+ids[i]+'">'+name+'<small id="sub'+i+'"></small></label><div class="num"><button aria-label="减少'+name+'">−</button><input type="number" min="1" max="'+caps[i]+'" id="'+ids[i]+'" value="1"><button aria-label="增加'+name+'">+</button></div><output id="vp'+i+'"></output>'
+ el('rows').appendChild(row)
+ const input=el(ids[i]),btn=row.querySelectorAll('button')
+ btn[0].onclick=()=>setStat(i,x[i]-1);btn[1].onclick=()=>setStat(i,x[i]+1)
+ input.oninput=()=>{if(input.value!=='')setStat(i,input.value)}
+ input.onchange=()=>setStat(i,input.value)
+ input.onblur=()=>{input.value=x[i]}
+})
+el('reset').onclick=()=>loadCard(base)
+for(const [name,card] of [['均衡近战',[2,2,1,1,1]],['机动兵',[2,1,2,1,2]],['短弓手',[2,3,1,2,1]],['长弓手',[2,1,1,3,1]]]){
+ const btn=document.createElement('button');btn.innerText=name;btn.onclick=()=>loadCard(card);el('templates').appendChild(btn)
+}
+const options=[['N','每费点数'],['attack','每点攻击'],['health','每点血量'],['move','每格移动'],['speed','每点出手'],['r1','射程 1 → 2'],['r2','射程 2 → 3'],['kneeA','攻击加价门槛'],['kneeH','血量加价门槛']]
+function settings(){
+ el('settings').replaceChildren()
+ for(const [key,title] of options){
+  const l=document.createElement('label'),s=document.createElement('select');l.innerText=title
+  for(let v=1;v<=16;v++)s.add(new Option(v,v))
+  s.value=key==='r1'?rules.range[1]:key==='r2'?rules.range[2]-rules.range[1]:rules[key]
+  s.onchange=()=>{
+    const v=+s.value
+    if(key==='r1'){rules.range[2]+=v-rules.range[1];rules.range[1]=v}
+    else if(key==='r2')rules.range[2]=rules.range[1]+v
+    else rules[key]=v
+    render()
+  }
+  l.appendChild(s);el('settings').appendChild(l)
+ }
+}
+el('restore').onclick=()=>{rules=JSON.parse(JSON.stringify(recommended));settings();render()}
+function render(){
+ const {value,cost}=priceCard(x,rules),N=rules.N,space=N*cost-value
+ const desc=[rules.attack+' 点，超过 '+rules.kneeA+' 后翻倍',rules.health+' 点，超过 '+rules.kneeH+' 后翻倍',rules.move+' 点 / 格，最多 3 格','先 '+rules.range[1]+' 点，再 '+(rules.range[2]-rules.range[1])+' 点',rules.speed+' 点 / 级，只影响顺序']
+ const next=[]
+ x.forEach((v,i)=>{
+  const f=el(ids[i]);f.value=v
+  f.previousElementSibling.disabled=v<=1;f.nextElementSibling.disabled=v>=caps[i]
+  el('sub'+i).innerText=desc[i]
+  const one=base.slice();one[i]=v;el('vp'+i).innerText=priceCard(one,rules).value+' 点'
+  let note='已达上限'
+  if(v<caps[i]){const y=x.slice();y[i]++;const q=priceCard(y,rules);note='+'+(q.value-value)+' 点　→　'+q.cost+' 费'}
+  next.push('<span>'+names[i]+'</span><b>'+note+'</b>')
+ })
+ el('next').innerHTML=next.join('')
+ el('fee').innerText=cost;el('point').innerText=value+' / '+(cost*N)+' 点'
+ el('budget').innerText='每费 '+N+' 点'
+ el('meter').innerHTML=Array.from({length:N},(_,i)=>'<i class="'+(value&&i<N-space?'on':'')+'"></i>').join('')
+ el('slack').innerText=!cost?'基础白板，部署不消耗法力。':cost>10?'超过当前 10 费法力上限。':space?'本费档还可用 '+space+' 点。':'正好用完本费档预算。'
+ el('mode').innerText=JSON.stringify(recommended)===JSON.stringify(rules)?'推荐价目':'自定义价目'
+ const [a,h,m,r,s]=x,notes=[]
+ if(a>rules.kneeA)notes.push('高攻部分已加价，注意直接攻击水晶的伤害。')
+ if(h>rules.kneeH)notes.push('高血部分已加价，注意连续多轮留场。')
+ if(m===3&&s===1)notes.push('纯移动在换兵中偏弱，可以试试移动 2、出手 2。')
+ if(r>=2)notes.push('直线射击可避开近战反击，仍受站位和阻挡限制。')
+ if(s>3)notes.push('出手超过 3 未在主复测中验证。')
+ el('tip').innerText=notes.join(' ')||'同攻同血时，双方可能一击互换。多 1 血可能多活一轮。'
+ el('curve').replaceChildren()
+ for(const [aa,hh] of curve){
+   const v=[aa,hh,1,1,1],b=document.createElement('button')
+   b.className=String(x)===String(v)?'chosen':''
+   b.innerHTML=priceCard(v,rules).cost+' 费<b>'+aa+' / '+hh+'</b>'
+   b.onclick=()=>loadCard(v);el('curve').appendChild(b)
+ }
+}
+function table(id,head,rows){
+ el(id).innerHTML='<table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+table('results',['升级方案','对照方案','默认推进','保持射距','综合'],data.results.map(row=>row.slice(0,5)))
+table('probes',['升级项','情景 A','得分率','情景 B','得分率'],data.probeRows)
+table('pace',['首次交战','当轮阵亡','下轮普攻','交战 ≥ 3 轮','平均交战轮数'],data.pace.slice(0,3))
+el('paceNote').innerText=data.note
+settings();render()
+</script></body></html>

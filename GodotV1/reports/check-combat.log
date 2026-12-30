@@ -1,0 +1,31 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.351 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+PROCEDURAL CUES 21 OK
+kill peak 0.3007904291153
+guard peak 0.14004334807396
+mana peak 0.08550065755844
+fort peak 0.39647206664085
+gear peak 0.15095674991608
+relic peak 0.13192693889141
+combo peak 0.11284524202347
+hover peak 0.05730155110359
+pickup peak 0.16619159281254
+draw peak 0.05090640112758
+play peak 0.04873042926192
+land peak 0.4018677175045
+button peak 0.0918240994215
+melee peak 0.09753715246916
+ranged peak 0.02968840673566
+hit peak 0.47569051384926
+death peak 0.37872251868248
+shield peak 0.12705464661121
+evolve peak 0.14564196765423
+heal peak 0.09810175001621
+spell peak 0.11905423551798
+GODOT MASTER BUS OK
+MATCH 1105.0 OK, playback events 545
+MATCH 1105.0 OK, playback events 608
+MATCH 1110.0 OK, playback events 751
+REAL TIME AI BATCH 2 ATTACKS, INPUT GUARD, SPEED AND REDUCED MOTION OK
+COMBAT OK { "summon": 155, "step": 511, "cast": 34, "attack": 259, "orb": 74, "damage": 402, "equip": 6, "move": 57, "melee": 223, "counter": 107, "death": 129, "kill": 129, "beam": 44, "evolve": 7, "buff": 48, "shield": 7, "heal": 9, "gainShield": 2, "line": 25, "deathrattle": 24, "mark": 15, "broken": 1, "revive": 3 } shots ["orb", "damage", "melee", "counter", "death", "beam", "evolve", "shield", "heal", "line", "deathrattle", "broken"]

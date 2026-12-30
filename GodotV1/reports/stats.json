@@ -1,0 +1,1347 @@
+{
+  "base": 20261229,
+  "n": 1000,
+  "tot": {
+    "n": 72000,
+    "wins": 33500,
+    "crystal": 49690,
+    "exhaustion": 16783,
+    "draw": 194,
+    "limit": 5333,
+    "rounds": 1664262,
+    "heroes": 15910,
+    "stalled": 5333
+  },
+  "stats": {
+    "hero_elaine_frost_oath": {
+      "included": 54000,
+      "played": 54000,
+      "damage": 1807636,
+      "kills": 121365,
+      "heals": 0,
+      "controls": 0,
+      "win": 24797,
+      "idleWin": 0
+    },
+    "hero_bastion_commander_horn": {
+      "included": 54000,
+      "played": 54000,
+      "damage": 1110537,
+      "kills": 69451,
+      "heals": 0,
+      "controls": 0,
+      "win": 23729,
+      "idleWin": 0
+    },
+    "hero_tide_mender_lan": {
+      "included": 72000,
+      "played": 72000,
+      "damage": 795091,
+      "kills": 32451,
+      "heals": 39435,
+      "controls": 0,
+      "win": 35869,
+      "idleWin": 0
+    },
+    "minion_shieldwall_recruit": {
+      "included": 72000,
+      "played": 65340,
+      "damage": 613387,
+      "kills": 51625,
+      "heals": 0,
+      "controls": 0,
+      "win": 30649,
+      "idleWin": 2439
+    },
+    "minion_heavy_blade_guard": {
+      "included": 72000,
+      "played": 65423,
+      "damage": 1014991,
+      "kills": 88680,
+      "heals": 0,
+      "controls": 0,
+      "win": 29414,
+      "idleWin": 2606
+    },
+    "minion_stoneback_giant": {
+      "included": 54000,
+      "played": 51284,
+      "damage": 1719555,
+      "kills": 157862,
+      "heals": 0,
+      "controls": 0,
+      "win": 23867,
+      "idleWin": 930
+    },
+    "minion_frost_bear": {
+      "included": 36000,
+      "played": 33732,
+      "damage": 1193784,
+      "kills": 95314,
+      "heals": 0,
+      "controls": 0,
+      "win": 15172,
+      "idleWin": 828
+    },
+    "minion_mist_wall_guard": {
+      "included": 18000,
+      "played": 17721,
+      "damage": 160348,
+      "kills": 9183,
+      "heals": 0,
+      "controls": 0,
+      "win": 8259,
+      "idleWin": 159
+    },
+    "minion_cold_iron_wall_guard": {
+      "included": 18000,
+      "played": 17669,
+      "damage": 206497,
+      "kills": 14657,
+      "heals": 0,
+      "controls": 0,
+      "win": 8227,
+      "idleWin": 191
+    },
+    "building_gate_bastion": {
+      "included": 36000,
+      "played": 17969,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 7355,
+      "idleWin": 8792
+    },
+    "building_no_pass_bulwark": {
+      "included": 36000,
+      "played": 18287,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 7072,
+      "idleWin": 9075
+    },
+    "building_spring_of_grace": {
+      "included": 54000,
+      "played": 35177,
+      "damage": 0,
+      "kills": 0,
+      "heals": 179315,
+      "controls": 0,
+      "win": 15236,
+      "idleWin": 9561
+    },
+    "spell_prayer_divine_shield": {
+      "included": 36000,
+      "played": 33097,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 16670,
+      "idleWin": 1208
+    },
+    "relic_warding_seal": {
+      "included": 36000,
+      "played": 24922,
+      "damage": 0,
+      "kills": 0,
+      "heals": 119542,
+      "controls": 0,
+      "win": 11014,
+      "idleWin": 5133
+    },
+    "minion_crystal_guard": {
+      "included": 18000,
+      "played": 17665,
+      "damage": 302848,
+      "kills": 23553,
+      "heals": 0,
+      "controls": 0,
+      "win": 8263,
+      "idleWin": 155
+    },
+    "minion_void_colossus": {
+      "included": 18000,
+      "played": 17632,
+      "damage": 511126,
+      "kills": 42712,
+      "heals": 0,
+      "controls": 0,
+      "win": 8290,
+      "idleWin": 128
+    },
+    "minion_burrow_guard": {
+      "included": 18000,
+      "played": 17720,
+      "damage": 150543,
+      "kills": 11008,
+      "heals": 0,
+      "controls": 0,
+      "win": 8239,
+      "idleWin": 179
+    },
+    "minion_spearline_veteran": {
+      "included": 18000,
+      "played": 17726,
+      "damage": 144663,
+      "kills": 9432,
+      "heals": 0,
+      "controls": 0,
+      "win": 8238,
+      "idleWin": 180
+    },
+    "minion_reflection_shield_guard": {
+      "included": 18000,
+      "played": 17739,
+      "damage": 177065,
+      "kills": 11432,
+      "heals": 0,
+      "controls": 0,
+      "win": 8251,
+      "idleWin": 167
+    },
+    "minion_ash_servant": {
+      "included": 54000,
+      "played": 48283,
+      "damage": 207640,
+      "kills": 12725,
+      "heals": 0,
+      "controls": 0,
+      "win": 19035,
+      "idleWin": 3967
+    },
+    "spell_echo_of_life": {
+      "included": 54000,
+      "played": 49553,
+      "damage": 0,
+      "kills": 0,
+      "heals": 355075,
+      "controls": 0,
+      "win": 24765,
+      "idleWin": 1763
+    },
+    "equipment_oath_armor": {
+      "included": 36000,
+      "played": 19512,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 9402,
+      "idleWin": 6598
+    },
+    "equipment_reverse_scale_charm": {
+      "included": 36000,
+      "played": 27663,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 14636,
+      "idleWin": 3123
+    },
+    "minion_expedition_medic": {
+      "included": 54000,
+      "played": 51607,
+      "damage": 320093,
+      "kills": 16438,
+      "heals": 69294,
+      "controls": 0,
+      "win": 25169,
+      "idleWin": 1359
+    },
+    "spell_hunt_mark": {
+      "included": 54000,
+      "played": 49094,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 22444,
+      "idleWin": 3016
+    },
+    "hero_lan_rift_ranger": {
+      "included": 18000,
+      "played": 18000,
+      "damage": 274145,
+      "kills": 8840,
+      "heals": 0,
+      "controls": 0,
+      "win": 7002,
+      "idleWin": 0
+    },
+    "hero_vik_bloodoath": {
+      "included": 72000,
+      "played": 72000,
+      "damage": 2043695,
+      "kills": 99548,
+      "heals": 0,
+      "controls": 0,
+      "win": 32216,
+      "idleWin": 0
+    },
+    "hero_saga_dragonlance": {
+      "included": 90000,
+      "played": 90000,
+      "damage": 2467884,
+      "kills": 115081,
+      "heals": 0,
+      "controls": 0,
+      "win": 41132,
+      "idleWin": 0
+    },
+    "minion_rift_scout": {
+      "included": 36000,
+      "played": 33307,
+      "damage": 157549,
+      "kills": 8647,
+      "heals": 0,
+      "controls": 0,
+      "win": 14968,
+      "idleWin": 1494
+    },
+    "minion_windrider_scout": {
+      "included": 18000,
+      "played": 16746,
+      "damage": 200894,
+      "kills": 13563,
+      "heals": 0,
+      "controls": 0,
+      "win": 6094,
+      "idleWin": 908
+    },
+    "minion_shadowweave_stalker": {
+      "included": 18000,
+      "played": 14604,
+      "damage": 86997,
+      "kills": 6155,
+      "heals": 0,
+      "controls": 0,
+      "win": 4788,
+      "idleWin": 2214
+    },
+    "minion_temporal_hunter": {
+      "included": 18000,
+      "played": 14703,
+      "damage": 104000,
+      "kills": 7259,
+      "heals": 0,
+      "controls": 0,
+      "win": 4847,
+      "idleWin": 2155
+    },
+    "minion_sunchaser_knight": {
+      "included": 18000,
+      "played": 14669,
+      "damage": 212105,
+      "kills": 16684,
+      "heals": 0,
+      "controls": 0,
+      "win": 5094,
+      "idleWin": 1908
+    },
+    "minion_rift_rusher": {
+      "included": 18000,
+      "played": 14583,
+      "damage": 118243,
+      "kills": 8814,
+      "heals": 0,
+      "controls": 0,
+      "win": 4848,
+      "idleWin": 2154
+    },
+    "minion_windstep_assassin": {
+      "included": 18000,
+      "played": 14635,
+      "damage": 103459,
+      "kills": 8127,
+      "heals": 0,
+      "controls": 0,
+      "win": 4815,
+      "idleWin": 2187
+    },
+    "minion_dawn_drake": {
+      "included": 18000,
+      "played": 14831,
+      "damage": 255828,
+      "kills": 17357,
+      "heals": 0,
+      "controls": 0,
+      "win": 5252,
+      "idleWin": 1750
+    },
+    "spell_stride_command": {
+      "included": 18000,
+      "played": 14481,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 4706,
+      "idleWin": 2296
+    },
+    "spell_spacetime_transposition": {
+      "included": 18000,
+      "played": 13482,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 3805,
+      "idleWin": 3197
+    },
+    "relic_spacetime_compass": {
+      "included": 18000,
+      "played": 14505,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 4700,
+      "idleWin": 2302
+    },
+    "minion_ashfield_runner": {
+      "included": 18000,
+      "played": 14615,
+      "damage": 43813,
+      "kills": 2905,
+      "heals": 0,
+      "controls": 0,
+      "win": 4695,
+      "idleWin": 2307
+    },
+    "minion_temporal_executioner": {
+      "included": 18000,
+      "played": 14698,
+      "damage": 346791,
+      "kills": 28998,
+      "heals": 0,
+      "controls": 0,
+      "win": 5494,
+      "idleWin": 1508
+    },
+    "minion_sky_drake_rider": {
+      "included": 18000,
+      "played": 14676,
+      "damage": 437284,
+      "kills": 33752,
+      "heals": 0,
+      "controls": 0,
+      "win": 5576,
+      "idleWin": 1426
+    },
+    "minion_wasteland_breaker": {
+      "included": 18000,
+      "played": 14553,
+      "damage": 139996,
+      "kills": 10089,
+      "heals": 0,
+      "controls": 0,
+      "win": 4834,
+      "idleWin": 2168
+    },
+    "minion_storm_javelin": {
+      "included": 18000,
+      "played": 14806,
+      "damage": 140761,
+      "kills": 8971,
+      "heals": 0,
+      "controls": 0,
+      "win": 4987,
+      "idleWin": 2015
+    },
+    "minion_gale_skyhunter": {
+      "included": 18000,
+      "played": 14795,
+      "damage": 103874,
+      "kills": 5340,
+      "heals": 0,
+      "controls": 0,
+      "win": 4912,
+      "idleWin": 2090
+    },
+    "spell_vanguard_blessing": {
+      "included": 54000,
+      "played": 47837,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 20452,
+      "idleWin": 3592
+    },
+    "equipment_hunters_bracer": {
+      "included": 36000,
+      "played": 12440,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 5715,
+      "idleWin": 8869
+    },
+    "hero_mor_gravesong": {
+      "included": 36000,
+      "played": 36000,
+      "damage": 785369,
+      "kills": 35166,
+      "heals": 0,
+      "controls": 0,
+      "win": 16923,
+      "idleWin": 0
+    },
+    "minion_corrupt_larva": {
+      "included": 36000,
+      "played": 33808,
+      "damage": 217973,
+      "kills": 15610,
+      "heals": 0,
+      "controls": 0,
+      "win": 15371,
+      "idleWin": 1552
+    },
+    "minion_grave_soil_hatcher": {
+      "included": 18000,
+      "played": 17840,
+      "damage": 459478,
+      "kills": 42395,
+      "heals": 0,
+      "controls": 0,
+      "win": 9297,
+      "idleWin": 44
+    },
+    "minion_rotting_spore_swarm": {
+      "included": 18000,
+      "played": 17893,
+      "damage": 226050,
+      "kills": 16901,
+      "heals": 0,
+      "controls": 0,
+      "win": 9297,
+      "idleWin": 44
+    },
+    "minion_undead_stitcher": {
+      "included": 18000,
+      "played": 16620,
+      "damage": 347723,
+      "kills": 29579,
+      "heals": 0,
+      "controls": 0,
+      "win": 9038,
+      "idleWin": 303
+    },
+    "minion_bone_banneret": {
+      "included": 18000,
+      "played": 16658,
+      "damage": 125389,
+      "kills": 9181,
+      "heals": 0,
+      "controls": 0,
+      "win": 8867,
+      "idleWin": 474
+    },
+    "minion_soul_reaper": {
+      "included": 36000,
+      "played": 32676,
+      "damage": 871143,
+      "kills": 74347,
+      "heals": 0,
+      "controls": 0,
+      "win": 15821,
+      "idleWin": 1102
+    },
+    "relic_soul_lantern": {
+      "included": 18000,
+      "played": 16643,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 8916,
+      "idleWin": 425
+    },
+    "relic_grave_bell": {
+      "included": 18000,
+      "played": 16619,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 8803,
+      "idleWin": 538
+    },
+    "building_summoning_nest": {
+      "included": 36000,
+      "played": 20342,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 10685,
+      "idleWin": 6385
+    },
+    "spell_spectral_reserve": {
+      "included": 18000,
+      "played": 16792,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 8912,
+      "idleWin": 429
+    },
+    "minion_mist_priest": {
+      "included": 36000,
+      "played": 32707,
+      "damage": 355480,
+      "kills": 25104,
+      "heals": 0,
+      "controls": 0,
+      "win": 15110,
+      "idleWin": 1813
+    },
+    "minion_lava_behemoth": {
+      "included": 36000,
+      "played": 31883,
+      "damage": 1099774,
+      "kills": 107872,
+      "heals": 0,
+      "controls": 0,
+      "win": 17834,
+      "idleWin": 967
+    },
+    "relic_hourglass_of_fate": {
+      "included": 18000,
+      "played": 16822,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 8928,
+      "idleWin": 413
+    },
+    "spell_spirit_reinforcement": {
+      "included": 18000,
+      "played": 16844,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 8926,
+      "idleWin": 415
+    },
+    "spell_earthsplit_burst": {
+      "included": 18000,
+      "played": 16872,
+      "damage": 100961,
+      "kills": 7800,
+      "heals": 0,
+      "controls": 0,
+      "win": 8886,
+      "idleWin": 455
+    },
+    "building_rebirth_greenhouse": {
+      "included": 54000,
+      "played": 36940,
+      "damage": 0,
+      "kills": 0,
+      "heals": 178966,
+      "controls": 0,
+      "win": 18027,
+      "idleWin": 7693
+    },
+    "hero_li_starweaver": {
+      "included": 36000,
+      "played": 36000,
+      "damage": 373550,
+      "kills": 18789,
+      "heals": 0,
+      "controls": 0,
+      "win": 17751,
+      "idleWin": 0
+    },
+    "minion_dragonkin_vanguard": {
+      "included": 90000,
+      "played": 81812,
+      "damage": 2234705,
+      "kills": 148578,
+      "heals": 0,
+      "controls": 0,
+      "win": 39641,
+      "idleWin": 2071
+    },
+    "minion_siege_engineer": {
+      "included": 18000,
+      "played": 17174,
+      "damage": 300824,
+      "kills": 18315,
+      "heals": 0,
+      "controls": 0,
+      "win": 9169,
+      "idleWin": 291
+    },
+    "minion_armor_piercer_lancer": {
+      "included": 18000,
+      "played": 15881,
+      "damage": 172876,
+      "kills": 9037,
+      "heals": 0,
+      "controls": 0,
+      "win": 8548,
+      "idleWin": 912
+    },
+    "building_artillery_position": {
+      "included": 36000,
+      "played": 22551,
+      "damage": 138840,
+      "kills": 13443,
+      "heals": 0,
+      "controls": 0,
+      "win": 10525,
+      "idleWin": 6664
+    },
+    "building_prism_cannon": {
+      "included": 36000,
+      "played": 27290,
+      "damage": 384057,
+      "kills": 38213,
+      "heals": 0,
+      "controls": 0,
+      "win": 12135,
+      "idleWin": 5054
+    },
+    "spell_breach_charge": {
+      "included": 18000,
+      "played": 11391,
+      "damage": 92257,
+      "kills": 680,
+      "heals": 0,
+      "controls": 0,
+      "win": 6025,
+      "idleWin": 3435
+    },
+    "spell_falling_star": {
+      "included": 18000,
+      "played": 15686,
+      "damage": 94429,
+      "kills": 5840,
+      "heals": 0,
+      "controls": 0,
+      "win": 8305,
+      "idleWin": 1155
+    },
+    "spell_moonfall_pulse": {
+      "included": 18000,
+      "played": 15787,
+      "damage": 63428,
+      "kills": 2933,
+      "heals": 0,
+      "controls": 0,
+      "win": 8244,
+      "idleWin": 1216
+    },
+    "relic_battlefield_repairer": {
+      "included": 36000,
+      "played": 26228,
+      "damage": 0,
+      "kills": 0,
+      "heals": 220416,
+      "controls": 0,
+      "win": 10518,
+      "idleWin": 7592
+    },
+    "minion_chronos_colossus": {
+      "included": 18000,
+      "played": 15398,
+      "damage": 628696,
+      "kills": 57115,
+      "heals": 0,
+      "controls": 0,
+      "win": 8717,
+      "idleWin": 743
+    },
+    "minion_line_commander": {
+      "included": 18000,
+      "played": 15795,
+      "damage": 334472,
+      "kills": 25126,
+      "heals": 0,
+      "controls": 0,
+      "win": 8745,
+      "idleWin": 715
+    },
+    "spell_battleline_roar": {
+      "included": 18000,
+      "played": 13277,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 7460,
+      "idleWin": 2000
+    },
+    "equipment_siege_greatsword": {
+      "included": 18000,
+      "played": 6620,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 4021,
+      "idleWin": 5439
+    },
+    "minion_longbow_sentinel": {
+      "included": 18000,
+      "played": 16244,
+      "damage": 154795,
+      "kills": 10701,
+      "heals": 0,
+      "controls": 0,
+      "win": 7820,
+      "idleWin": 471
+    },
+    "minion_astral_observer": {
+      "included": 18000,
+      "played": 15928,
+      "damage": 172509,
+      "kills": 12838,
+      "heals": 0,
+      "controls": 0,
+      "win": 7784,
+      "idleWin": 507
+    },
+    "minion_rune_sniper": {
+      "included": 18000,
+      "played": 15179,
+      "damage": 180532,
+      "kills": 12638,
+      "heals": 0,
+      "controls": 0,
+      "win": 7679,
+      "idleWin": 612
+    },
+    "minion_horizon_crossbowman": {
+      "included": 18000,
+      "played": 14671,
+      "damage": 145125,
+      "kills": 11182,
+      "heals": 0,
+      "controls": 0,
+      "win": 7411,
+      "idleWin": 880
+    },
+    "minion_nightcrow_sniper": {
+      "included": 18000,
+      "played": 15266,
+      "damage": 238192,
+      "kills": 17572,
+      "heals": 0,
+      "controls": 0,
+      "win": 7706,
+      "idleWin": 585
+    },
+    "minion_sunspire_marksman": {
+      "included": 18000,
+      "played": 15171,
+      "damage": 256519,
+      "kills": 18899,
+      "heals": 0,
+      "controls": 0,
+      "win": 7688,
+      "idleWin": 603
+    },
+    "minion_starfall_gunner": {
+      "included": 18000,
+      "played": 15773,
+      "damage": 233456,
+      "kills": 16122,
+      "heals": 0,
+      "controls": 0,
+      "win": 7769,
+      "idleWin": 522
+    },
+    "minion_riftline_surveyor": {
+      "included": 18000,
+      "played": 15751,
+      "damage": 147949,
+      "kills": 9160,
+      "heals": 0,
+      "controls": 0,
+      "win": 7737,
+      "idleWin": 554
+    },
+    "building_longbow_tower": {
+      "included": 36000,
+      "played": 21574,
+      "damage": 174971,
+      "kills": 20713,
+      "heals": 0,
+      "controls": 0,
+      "win": 9980,
+      "idleWin": 6040
+    },
+    "building_longwind_watchtower": {
+      "included": 36000,
+      "played": 21566,
+      "damage": 167979,
+      "kills": 14969,
+      "heals": 0,
+      "controls": 0,
+      "win": 10015,
+      "idleWin": 6005
+    },
+    "spell_pinpoint_volley": {
+      "included": 18000,
+      "played": 15967,
+      "damage": 28459,
+      "kills": 3573,
+      "heals": 0,
+      "controls": 0,
+      "win": 7658,
+      "idleWin": 633
+    },
+    "minion_cloudpiercer": {
+      "included": 18000,
+      "played": 15337,
+      "damage": 123552,
+      "kills": 8516,
+      "heals": 0,
+      "controls": 0,
+      "win": 7607,
+      "idleWin": 684
+    },
+    "minion_void_whistler": {
+      "included": 18000,
+      "played": 15711,
+      "damage": 145620,
+      "kills": 9257,
+      "heals": 0,
+      "controls": 24521,
+      "win": 7707,
+      "idleWin": 584
+    },
+    "minion_gale_longbowman": {
+      "included": 18000,
+      "played": 15809,
+      "damage": 119395,
+      "kills": 7102,
+      "heals": 0,
+      "controls": 0,
+      "win": 7694,
+      "idleWin": 597
+    },
+    "minion_comet_heavy_cannon": {
+      "included": 18000,
+      "played": 15738,
+      "damage": 198528,
+      "kills": 12614,
+      "heals": 0,
+      "controls": 0,
+      "win": 7711,
+      "idleWin": 580
+    },
+    "spell_frostbind_trap": {
+      "included": 18000,
+      "played": 15952,
+      "damage": 15036,
+      "kills": 1309,
+      "heals": 0,
+      "controls": 0,
+      "win": 7652,
+      "idleWin": 639
+    },
+    "equipment_astral_rangefinder": {
+      "included": 18000,
+      "played": 2115,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 1115,
+      "idleWin": 7176
+    },
+    "minion_ember_ballista": {
+      "included": 18000,
+      "played": 14623,
+      "damage": 170401,
+      "kills": 12954,
+      "heals": 0,
+      "controls": 0,
+      "win": 7424,
+      "idleWin": 867
+    },
+    "minion_bloodblade_fighter": {
+      "included": 18000,
+      "played": 17408,
+      "damage": 334875,
+      "kills": 23971,
+      "heals": 0,
+      "controls": 0,
+      "win": 7191,
+      "idleWin": 391
+    },
+    "minion_twinblade_mercenary": {
+      "included": 18000,
+      "played": 16067,
+      "damage": 264701,
+      "kills": 20997,
+      "heals": 0,
+      "controls": 0,
+      "win": 6493,
+      "idleWin": 1089
+    },
+    "minion_abyss_stalker": {
+      "included": 18000,
+      "played": 16025,
+      "damage": 174761,
+      "kills": 11229,
+      "heals": 0,
+      "controls": 0,
+      "win": 6281,
+      "idleWin": 1301
+    },
+    "minion_thorn_ambusher": {
+      "included": 18000,
+      "played": 15963,
+      "damage": 156367,
+      "kills": 10568,
+      "heals": 0,
+      "controls": 0,
+      "win": 6213,
+      "idleWin": 1369
+    },
+    "spell_rally_echo": {
+      "included": 18000,
+      "played": 15910,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 6130,
+      "idleWin": 1452
+    },
+    "relic_war_banner": {
+      "included": 18000,
+      "played": 15943,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 6192,
+      "idleWin": 1390
+    },
+    "minion_rune_breaker": {
+      "included": 18000,
+      "played": 15995,
+      "damage": 213807,
+      "kills": 14643,
+      "heals": 0,
+      "controls": 0,
+      "win": 6324,
+      "idleWin": 1258
+    },
+    "minion_flame_grenadier": {
+      "included": 18000,
+      "played": 16004,
+      "damage": 184834,
+      "kills": 11930,
+      "heals": 0,
+      "controls": 0,
+      "win": 6252,
+      "idleWin": 1330
+    },
+    "spell_thunder_judgment": {
+      "included": 18000,
+      "played": 15789,
+      "damage": 31298,
+      "kills": 3564,
+      "heals": 0,
+      "controls": 0,
+      "win": 5961,
+      "idleWin": 1621
+    },
+    "relic_war_horn": {
+      "included": 18000,
+      "played": 14675,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 5979,
+      "idleWin": 1603
+    },
+    "minion_star_pattern_medic": {
+      "included": 18000,
+      "played": 16599,
+      "damage": 144587,
+      "kills": 10748,
+      "heals": 32357,
+      "controls": 0,
+      "win": 7839,
+      "idleWin": 811
+    },
+    "minion_crystalwright": {
+      "included": 18000,
+      "played": 16652,
+      "damage": 104538,
+      "kills": 6337,
+      "heals": 14851,
+      "controls": 0,
+      "win": 7850,
+      "idleWin": 800
+    },
+    "minion_frostline_spotter": {
+      "included": 18000,
+      "played": 16814,
+      "damage": 125586,
+      "kills": 6685,
+      "heals": 0,
+      "controls": 0,
+      "win": 7959,
+      "idleWin": 691
+    },
+    "minion_umbra_spear": {
+      "included": 18000,
+      "played": 16793,
+      "damage": 162420,
+      "kills": 9539,
+      "heals": 0,
+      "controls": 0,
+      "win": 7944,
+      "idleWin": 706
+    },
+    "minion_starwatch_sentinel": {
+      "included": 18000,
+      "played": 16962,
+      "damage": 365252,
+      "kills": 23540,
+      "heals": 0,
+      "controls": 0,
+      "win": 8162,
+      "idleWin": 488
+    },
+    "minion_woodland_archer": {
+      "included": 18000,
+      "played": 16663,
+      "damage": 60758,
+      "kills": 3860,
+      "heals": 0,
+      "controls": 0,
+      "win": 7785,
+      "idleWin": 865
+    },
+    "minion_sandglass_thrower": {
+      "included": 18000,
+      "played": 16698,
+      "damage": 136095,
+      "kills": 9118,
+      "heals": 0,
+      "controls": 0,
+      "win": 7855,
+      "idleWin": 795
+    },
+    "minion_ember_ritualist": {
+      "included": 18000,
+      "played": 16818,
+      "damage": 224358,
+      "kills": 13744,
+      "heals": 0,
+      "controls": 0,
+      "win": 8014,
+      "idleWin": 636
+    },
+    "minion_frost_witch": {
+      "included": 18000,
+      "played": 16819,
+      "damage": 157091,
+      "kills": 9988,
+      "heals": 0,
+      "controls": 27047,
+      "win": 7998,
+      "idleWin": 652
+    },
+    "minion_void_binder": {
+      "included": 18000,
+      "played": 16810,
+      "damage": 204928,
+      "kills": 13340,
+      "heals": 0,
+      "controls": 32378,
+      "win": 7990,
+      "idleWin": 660
+    },
+    "spell_frozen_corridor": {
+      "included": 18000,
+      "played": 16544,
+      "damage": 21114,
+      "kills": 2155,
+      "heals": 0,
+      "controls": 0,
+      "win": 7816,
+      "idleWin": 834
+    },
+    "spell_false_trail": {
+      "included": 18000,
+      "played": 16845,
+      "damage": 24530,
+      "kills": 2381,
+      "heals": 0,
+      "controls": 13977,
+      "win": 7848,
+      "idleWin": 802
+    },
+    "relic_astral_prism": {
+      "included": 18000,
+      "played": 16899,
+      "damage": 121097,
+      "kills": 3719,
+      "heals": 0,
+      "controls": 0,
+      "win": 8015,
+      "idleWin": 635
+    },
+    "equipment_windwalk_greaves": {
+      "included": 18000,
+      "played": 8951,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 0,
+      "win": 4084,
+      "idleWin": 4566
+    },
+    "building_border_arrow_tower": {
+      "included": 18000,
+      "played": 3551,
+      "damage": 45379,
+      "kills": 4439,
+      "heals": 0,
+      "controls": 0,
+      "win": 1564,
+      "idleWin": 6165
+    },
+    "building_temporal_observatory": {
+      "included": 18000,
+      "played": 6706,
+      "damage": 39046,
+      "kills": 3775,
+      "heals": 0,
+      "controls": 0,
+      "win": 2341,
+      "idleWin": 5388
+    },
+    "building_rift_spike": {
+      "included": 18000,
+      "played": 4287,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 13558,
+      "win": 1444,
+      "idleWin": 6285
+    },
+    "minion_astral_rangefinder": {
+      "included": 18000,
+      "played": 16230,
+      "damage": 190807,
+      "kills": 9495,
+      "heals": 0,
+      "controls": 0,
+      "win": 7048,
+      "idleWin": 681
+    },
+    "minion_ancient_bowguard": {
+      "included": 18000,
+      "played": 16189,
+      "damage": 236918,
+      "kills": 13164,
+      "heals": 0,
+      "controls": 47674,
+      "win": 7029,
+      "idleWin": 700
+    },
+    "minion_endtime_colossus": {
+      "included": 18000,
+      "played": 16317,
+      "damage": 722257,
+      "kills": 65387,
+      "heals": 0,
+      "controls": 0,
+      "win": 7345,
+      "idleWin": 384
+    },
+    "spell_chain_restricted_zone": {
+      "included": 18000,
+      "played": 16138,
+      "damage": 0,
+      "kills": 0,
+      "heals": 0,
+      "controls": 14434,
+      "win": 6845,
+      "idleWin": 884
+    },
+    "relic_frost_mirror": {
+      "included": 18000,
+      "played": 15533,
+      "damage": 55598,
+      "kills": 2027,
+      "heals": 0,
+      "controls": 0,
+      "win": 6524,
+      "idleWin": 1205
+    }
+  },
+  "combos": {
+    "0": {
+      "n": 18000,
+      "both": 14793,
+      "win": 6091,
+      "otherWin": 2327
+    },
+    "1": {
+      "n": 18000,
+      "both": 12334,
+      "win": 3499,
+      "otherWin": 3503
+    },
+    "2": {
+      "n": 18000,
+      "both": 16514,
+      "win": 8761,
+      "otherWin": 580
+    },
+    "3": {
+      "n": 18000,
+      "both": 16663,
+      "win": 9111,
+      "otherWin": 349
+    },
+    "4": {
+      "n": 18000,
+      "both": 13819,
+      "win": 7118,
+      "otherWin": 1173
+    },
+    "5": {
+      "n": 18000,
+      "both": 16948,
+      "win": 6837,
+      "otherWin": 745
+    },
+    "6": {
+      "n": 18000,
+      "both": 15882,
+      "win": 7357,
+      "otherWin": 1293
+    },
+    "7": {
+      "n": 18000,
+      "both": 895,
+      "win": 261,
+      "otherWin": 7468
+    }
+  }
+}

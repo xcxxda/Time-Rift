@@ -1,0 +1,18 @@
+{
+  "copies":{"hero":1,"minion":3,"building":2,"equipment":2,"relic":1,"spell":2},
+  "capacity":{"hero":3,"minion":7,"building":2},
+  "deck":{"size":null,"maxHeroes":3,"opening":4,"draw":1,"limit":10,"mulligan":0,"fatigue":0,"overflow":"burn"},
+  "mana":{"initial":0,"growth":1,"cap":10,"curve":[],"refill":true,"carry":false,"relicCost":0},
+  "deploy":{"heroes":"choice","heroesPerRound":1,"refundFailed":true,"summonTie":"random"},
+  "visibility":{"cards":"resolve","spells":"trigger"},
+  "movement":{"blocks_movement":false,"blocks_projectiles":false,"ignoreFriendly":true,"fallback":"path","followCycle":"snapshot","followBuff":"round"},
+  "combat":{"version":2,"counterConsumes":true,"simultaneousOrder":"stable","defense":"off","attacks":1,"areaFriendlyFire":false,"artillery":"text","markStacks":false},
+  "crystal":{"hp":30,"melee":true,"line":true,"area":false,"spells":["spell_falling_star","spell_moonfall_pulse"],"blocksMovement":true},
+  "tie":"draw",
+  "equipment":{"slots":2,"replace":"reject","healthChange":"delta"},
+  "revive":{"place":"spawn","blocked":"retry","rounding":"ceil","fixedHpNextRound":true},
+  "spells":{"range":null,"anchor":"any","radius":1,"targetBuildings":false,"teleportWindow":"before","relicRepeat":false,"friendlyFire":false,"requiredLosses":3},
+  "evolution":{"health":"delta","countTokens":true},
+  "tokens":{"move":1,"attack_speed":3,"range":1},
+  "simulation":{"roundLimit":60}
+}

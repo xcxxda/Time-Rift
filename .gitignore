@@ -3,3 +3,6 @@ GodotV1/reports/
 .env
 *.key
 *.pfx
+.env.*
+__pycache__/
+*.pyc

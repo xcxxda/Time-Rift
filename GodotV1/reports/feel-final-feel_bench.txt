@@ -1,0 +1,11 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.351 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+CAP 60 FPS 60.0 frames [16.666, 16.741, 18.709] press+drag [0.118, 0.123, 0.123] release [1.387, 1.504, 1.504] mem 131173752.0
+CAP 120 FPS 69.2 frames [14.327, 16.979, 19.196] press+drag [0.13, 0.178, 0.178] release [1.273, 1.428, 1.428] mem 131189928.0
+CAP 30 FPS 30.0 frames [33.334, 33.433, 33.706] press+drag [0.143, 0.157, 0.157] release [1.233, 1.391, 1.391] mem 131325540.0
+hover ms 99.855
+return ms 199.744
+MATCH 0 round 12.0 result crystal mem 137852769.0 nodes 26.0 orphan 0.0
+MATCH 1 round 12.0 result crystal mem 137847281.0 nodes 26.0 orphan 0.0
+BENCH DONE

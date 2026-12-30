@@ -1,0 +1,6125 @@
+{
+  "game_title": "时序裂隙（工作名）",
+  "rules_version": "1.0-candidate",
+  "catalog_version": "1.0-candidate",
+  "language": "zh-CN",
+  "illustrations_required": false,
+  "card_count": 128,
+  "counts_by_type": {
+    "hero": 8,
+    "minion": 72,
+    "building": 12,
+    "spell": 20,
+    "relic": 10,
+    "equipment": 6
+  },
+  "notes": [
+    "V1.0候选卡池共128种：8英雄、72小兵、12建筑、20法术、10奇物、6装备。",
+    "静态BP审计：72小兵、12建筑、20法术均无超预算项；英雄与奇物使用独立估值规则。",
+    "静态BP不是胜率模拟。40%-60%主流卡组胜率目标必须由Codex实现完整引擎后用可复现seed验证。",
+    "攻击范围是最高权重属性，移动力第二；范围4至6单位需要显著牺牲身材/机动或承担高费用。",
+    "远程攻击使用六边形六方向直线弹道，友军默认不阻挡；阻挡弹道的地形/建筑会阻挡，射程不等于贯穿。",
+    "法术全部在移动指令前提交，按移动前、移动中、攻击轮三个窗口结算；敌方目标锁定固定坐标，不追踪移动。",
+    "奇物不需要英雄施放；V1.0默认不消耗法力，但该项仍可配置；每局使用次数有限。",
+    "没有普通护盾，只有圣盾；水晶不攻击且不受贯穿伤害。",
+    "战斗结算优先级：反击→死亡判定→亡语→击杀/进阶。",
+    "同攻击速度档使用可复现随机数；攻击目标由玩家手动选择，不自动索敌。",
+    "若水晶尚未被摧毁，一方所有可召唤卡牌实例（英雄、小兵、建筑）均进入墓地则该方失败。",
+    "装备保留6种；本轮重点扩充英雄、小兵、建筑、法术和奇物。",
+    "卡牌效果由effects结构化数据执行；effect_text只用于展示。",
+    "卡组张数、起手牌、法力曲线、地图尺寸等尚未确认，继续配置化，不得擅自写死。",
+    "V1.0效果系统统一为12种通用操作，避免按卡牌名称实现大量特例；具体字段见EFFECT_REFERENCE.md。"
+  ],
+  "cards": [
+    {
+      "id": "hero_elaine_frost_oath",
+      "name": "霜誓守卫·伊莱恩",
+      "type": "hero",
+      "cost": 0,
+      "rarity": "legendary",
+      "stats": {
+        "attack": 6,
+        "health": 24,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "嘲讽"
+      ],
+      "effect_text": "累计受到敌方单位12点伤害并存活后进阶为冰霜圣卫（攻击8、生命29），进阶时获得圣盾。",
+      "evolution": {
+        "condition": {
+          "damage_received_total_gte": 12
+        },
+        "name": "冰霜圣卫",
+        "stats": {
+          "attack": 8,
+          "health": 29,
+          "defense": 0,
+          "move": 1,
+          "attack_speed": 2,
+          "range": 1
+        },
+        "effect_text": "进阶时获得圣盾。"
+      },
+      "death_rule": "默认进入墓地；无普通复活。",
+      "effects": [
+        {
+          "trigger": "on_damage_received",
+          "type": "increment_counter",
+          "evolution_threshold": 12,
+          "counter": "damage_received_total",
+          "amount": 1
+        },
+        {
+          "trigger": "on_evolution",
+          "type": "grant_keyword",
+          "charges": 1,
+          "keyword": "divine_shield"
+        }
+      ],
+      "balance_status": "hero_manual_review",
+      "designer_notes": "英雄免费部署但死亡代价重大；进阶条件与特殊复活必须按结构化条件执行。",
+      "estimated_bp": null,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "set": "core_v1"
+    },
+    {
+      "id": "hero_lan_rift_ranger",
+      "name": "裂隙游侠·岚",
+      "type": "hero",
+      "cost": 0,
+      "rarity": "legendary",
+      "stats": {
+        "attack": 4,
+        "health": 15,
+        "defense": 0,
+        "move": 3,
+        "attack_speed": 4,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "追随移动"
+      ],
+      "effect_text": "成功完成三次追随移动且移动结束后进入敌方单位攻击范围，进阶为时空猎杀者（攻击6、生命19）；每轮首次成功追随移动后，下一次攻击额外造成3伤害。",
+      "evolution": {
+        "condition": {
+          "follow_move_count_gte": 3,
+          "must_end_in_enemy_attack_range": true
+        },
+        "name": "时空猎杀者",
+        "stats": {
+          "attack": 6,
+          "health": 19,
+          "defense": 0,
+          "move": 3,
+          "attack_speed": 4,
+          "range": 2
+        },
+        "effect_text": "每轮首次成功追随移动后，下一次攻击额外造成3伤害。"
+      },
+      "death_rule": "默认进入墓地；无普通复活。",
+      "effects": [
+        {
+          "trigger": "on_follow_move_success",
+          "type": "increment_counter",
+          "counter": "follow_move_count",
+          "amount": 1
+        },
+        {
+          "trigger": "on_follow_move_success",
+          "type": "modify_stat",
+          "amount": 3,
+          "once_per_round": true,
+          "stat": "next_attack_damage"
+        }
+      ],
+      "balance_status": "hero_manual_review",
+      "designer_notes": "英雄免费部署但死亡代价重大；进阶条件与特殊复活必须按结构化条件执行。",
+      "estimated_bp": null,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "set": "core_v1"
+    },
+    {
+      "id": "hero_mor_gravesong",
+      "name": "墓歌术士·莫尔",
+      "type": "hero",
+      "cost": 0,
+      "rarity": "legendary",
+      "stats": {
+        "attack": 3,
+        "health": 20,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 3,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "亡灵",
+        "特殊复活"
+      ],
+      "effect_text": "每有一个己方小兵死亡获得灵魂印记；3层进阶为冥界主宰（攻击5、生命24），每轮第一次己方小兵死亡时相邻召唤2/3幽魂。死亡时若至少5层印记，可在两个完整回合后以初始形态、50%生命复活一次并清空印记。",
+      "evolution": {
+        "condition": {
+          "soul_marks_gte": 3
+        },
+        "name": "冥界主宰",
+        "stats": {
+          "attack": 5,
+          "health": 24,
+          "defense": 0,
+          "move": 2,
+          "attack_speed": 3,
+          "range": 2
+        },
+        "effect_text": "每轮第一次己方小兵死亡时相邻召唤2/3幽魂。"
+      },
+      "death_rule": "死亡时至少5层灵魂印记可特殊复活一次；否则进入墓地。",
+      "effects": [
+        {
+          "trigger": "on_friendly_minion_death",
+          "type": "increment_counter",
+          "amount": 1,
+          "counter": "soul_marks"
+        },
+        {
+          "trigger": "on_friendly_minion_death",
+          "condition": "evolved_and_first_friendly_minion_death_this_round",
+          "type": "summon",
+          "token": {
+            "attack": 2,
+            "health": 3
+          },
+          "count": 1,
+          "placement": "death_hex_or_adjacent"
+        },
+        {
+          "trigger": "on_hero_death",
+          "condition": "soul_marks_gte_5",
+          "type": "revive",
+          "delay_full_rounds": 2,
+          "health_fraction": 0.5,
+          "uses": 1
+        }
+      ],
+      "balance_status": "hero_manual_review",
+      "designer_notes": "英雄免费部署但死亡代价重大；进阶条件与特殊复活必须按结构化条件执行。",
+      "estimated_bp": null,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "set": "core_v1"
+    },
+    {
+      "id": "hero_saga_dragonlance",
+      "name": "龙枪将军·萨迦",
+      "type": "hero",
+      "cost": 0,
+      "rarity": "legendary",
+      "stats": {
+        "attack": 8,
+        "health": 20,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 2,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "攻城"
+      ],
+      "effect_text": "累计击杀两个敌方单位后进阶为屠龙将军（攻击10、生命25）；攻击建筑和水晶额外造成3伤害。",
+      "evolution": {
+        "condition": {
+          "kill_count_gte": 2
+        },
+        "name": "屠龙将军",
+        "stats": {
+          "attack": 10,
+          "health": 25,
+          "defense": 0,
+          "move": 2,
+          "attack_speed": 2,
+          "range": 1
+        },
+        "effect_text": "攻击建筑和水晶额外造成3伤害。"
+      },
+      "death_rule": "默认进入墓地；无普通复活。",
+      "effects": [
+        {
+          "trigger": "on_kill",
+          "type": "increment_counter",
+          "counter": "kill_count",
+          "amount": 1
+        },
+        {
+          "trigger": "on_attack",
+          "condition": "target_is_building_or_crystal",
+          "type": "deal_damage",
+          "amount": 3
+        }
+      ],
+      "balance_status": "hero_manual_review",
+      "designer_notes": "英雄免费部署但死亡代价重大；进阶条件与特殊复活必须按结构化条件执行。",
+      "estimated_bp": null,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "set": "core_v1"
+    },
+    {
+      "id": "hero_li_starweaver",
+      "name": "星轨观测师·璃",
+      "type": "hero",
+      "cost": 0,
+      "rarity": "legendary",
+      "stats": {
+        "attack": 2,
+        "health": 18,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 3
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "标记"
+      ],
+      "effect_text": "以攻击范围3命中敌方单位三次后进阶为命运编织者（攻击4、生命22）；每轮首次攻击标记目标，下一次友军攻击该目标额外造成3伤害。",
+      "evolution": {
+        "condition": {
+          "max_range_hits_gte": 3
+        },
+        "name": "命运编织者",
+        "stats": {
+          "attack": 4,
+          "health": 22,
+          "defense": 0,
+          "move": 1,
+          "attack_speed": 2,
+          "range": 3
+        },
+        "effect_text": "每轮首次攻击标记目标，下一次友军攻击该目标额外造成3伤害。"
+      },
+      "death_rule": "默认进入墓地；无普通复活。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "increment_counter",
+          "counter": "max_range_hits",
+          "amount": 1
+        },
+        {
+          "trigger": "on_attack",
+          "type": "mark",
+          "next_ally_attack_bonus_damage": 3,
+          "consume_on_next_ally_attack": true
+        }
+      ],
+      "balance_status": "hero_manual_review",
+      "designer_notes": "英雄免费部署但死亡代价重大；进阶条件与特殊复活必须按结构化条件执行。",
+      "estimated_bp": null,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "set": "core_v1"
+    },
+    {
+      "id": "hero_vik_bloodoath",
+      "name": "血誓狂战士·维克",
+      "type": "hero",
+      "cost": 0,
+      "rarity": "legendary",
+      "stats": {
+        "attack": 7,
+        "health": 18,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 4,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "受伤强化",
+        "特殊复活"
+      ],
+      "effect_text": "累计承受10伤害且至少击杀一个敌方单位后进阶为鲜血暴君（攻击10、生命23）；每轮首次受伤后本轮攻击+3。进阶后再击杀两个敌方单位，死亡时下一回合以1生命、初始形态复活一次。",
+      "evolution": {
+        "condition": {
+          "damage_received_total_gte": 10,
+          "kill_count_gte": 1
+        },
+        "name": "鲜血暴君",
+        "stats": {
+          "attack": 10,
+          "health": 23,
+          "defense": 0,
+          "move": 2,
+          "attack_speed": 4,
+          "range": 1
+        },
+        "effect_text": "每轮首次受伤后本轮攻击+3。"
+      },
+      "death_rule": "进阶后击杀两个敌方单位可特殊复活一次；否则进入墓地。",
+      "effects": [
+        {
+          "trigger": "on_damage_received",
+          "type": "increment_counter",
+          "evolution_threshold": 10,
+          "counter": "damage_received_total",
+          "amount": 1
+        },
+        {
+          "trigger": "on_kill",
+          "type": "increment_counter",
+          "counter": "kill_count",
+          "amount": 1
+        },
+        {
+          "trigger": "on_damage_received",
+          "type": "modify_stat",
+          "amount": 3,
+          "duration": "current_round",
+          "stat": "attack"
+        },
+        {
+          "trigger": "on_hero_death",
+          "condition": "evolved_and_kill_count_after_evolution_gte_2",
+          "type": "revive",
+          "delay_full_rounds": 1,
+          "health": 1,
+          "uses": 1
+        }
+      ],
+      "balance_status": "hero_manual_review",
+      "designer_notes": "英雄免费部署但死亡代价重大；进阶条件与特殊复活必须按结构化条件执行。",
+      "estimated_bp": null,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "set": "core_v1"
+    },
+    {
+      "id": "minion_ash_servant",
+      "name": "灰烬侍从",
+      "type": "minion",
+      "cost": 1,
+      "rarity": "common",
+      "stats": {
+        "attack": 4,
+        "health": 6,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 3,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [],
+      "effect_text": "基础近战单位。",
+      "effects": [],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 9.6,
+      "budget_bp": 10,
+      "balance_delta": -0.4,
+      "bp_breakdown": {
+        "attack_bp": 4.8,
+        "health_bp": 4.8,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": 0,
+        "effect_bp": 0.0
+      },
+      "over_budget": false,
+      "effect_bp": 0.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_corrupt_larva",
+      "name": "腐化幼虫",
+      "type": "minion",
+      "cost": 1,
+      "rarity": "common",
+      "stats": {
+        "attack": 4,
+        "health": 4,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "亡语"
+      ],
+      "effect_text": "亡语：召唤1/1幼虫。",
+      "effects": [
+        {
+          "trigger": "on_death",
+          "type": "summon",
+          "token": {
+            "attack": 1,
+            "health": 1
+          },
+          "count": 1,
+          "placement": "death_hex_or_adjacent"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 9.0,
+      "budget_bp": 10,
+      "balance_delta": -1.0,
+      "bp_breakdown": {
+        "attack_bp": 4.8,
+        "health_bp": 3.2,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": -2,
+        "effect_bp": 3.0
+      },
+      "over_budget": false,
+      "effect_bp": 3.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_rift_scout",
+      "name": "裂隙斥候",
+      "type": "minion",
+      "cost": 2,
+      "rarity": "common",
+      "stats": {
+        "attack": 2,
+        "health": 5,
+        "defense": 0,
+        "move": 3,
+        "attack_speed": 3,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "追随强化"
+      ],
+      "effect_text": "成功追随移动后，本轮攻击+1。",
+      "effects": [
+        {
+          "trigger": "on_follow_move_success",
+          "type": "modify_stat",
+          "amount": 1,
+          "duration": "current_round",
+          "once_per_round": true,
+          "stat": "attack"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 19.9,
+      "budget_bp": 20,
+      "balance_delta": -0.1,
+      "bp_breakdown": {
+        "attack_bp": 2.4,
+        "health_bp": 4.0,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 12,
+        "speed_bp": 0,
+        "effect_bp": 1.5
+      },
+      "over_budget": false,
+      "effect_bp": 1.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_shieldwall_recruit",
+      "name": "盾墙新兵",
+      "type": "minion",
+      "cost": 2,
+      "rarity": "common",
+      "stats": {
+        "attack": 8,
+        "health": 10,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "嘲讽"
+      ],
+      "effect_text": "嘲讽。",
+      "effects": [
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "taunt"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 19.6,
+      "budget_bp": 20,
+      "balance_delta": -0.4,
+      "bp_breakdown": {
+        "attack_bp": 9.6,
+        "health_bp": 8.0,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": -2,
+        "effect_bp": 4.0
+      },
+      "over_budget": false,
+      "effect_bp": 4.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_woodland_archer",
+      "name": "林地射手",
+      "type": "minion",
+      "cost": 2,
+      "rarity": "common",
+      "stats": {
+        "attack": 2,
+        "health": 6,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程"
+      ],
+      "effect_text": "直线远程攻击。",
+      "effects": [],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 17.2,
+      "budget_bp": 20,
+      "balance_delta": -2.8,
+      "bp_breakdown": {
+        "attack_bp": 2.4,
+        "health_bp": 4.8,
+        "defense_bp": 0,
+        "range_bp": 12,
+        "move_bp": 0,
+        "speed_bp": -2,
+        "effect_bp": 0.0
+      },
+      "over_budget": false,
+      "effect_bp": 0.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_heavy_blade_guard",
+      "name": "重刃卫士",
+      "type": "minion",
+      "cost": 3,
+      "rarity": "common",
+      "stats": {
+        "attack": 9,
+        "health": 13,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "嘲讽",
+        "反击强化"
+      ],
+      "effect_text": "嘲讽；反击造成伤害后，本轮攻击+2。",
+      "effects": [
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "taunt"
+        },
+        {
+          "trigger": "on_counterattack_hit",
+          "type": "modify_stat",
+          "amount": 2,
+          "duration": "current_round",
+          "stat": "attack"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 25.7,
+      "budget_bp": 30,
+      "balance_delta": -4.3,
+      "bp_breakdown": {
+        "attack_bp": 10.8,
+        "health_bp": 10.4,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": -2,
+        "effect_bp": 6.5
+      },
+      "over_budget": false,
+      "effect_bp": 6.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_longbow_sentinel",
+      "name": "长弓哨兵",
+      "type": "minion",
+      "cost": 3,
+      "rarity": "common",
+      "stats": {
+        "attack": 2,
+        "health": 8,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 3,
+        "range": 3
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程"
+      ],
+      "effect_text": "直线远程攻击。",
+      "effects": [],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 29.8,
+      "budget_bp": 30,
+      "balance_delta": -0.2,
+      "bp_breakdown": {
+        "attack_bp": 2.4,
+        "health_bp": 6.4,
+        "defense_bp": 0,
+        "range_bp": 21,
+        "move_bp": 0,
+        "speed_bp": 0,
+        "effect_bp": 0.0
+      },
+      "over_budget": false,
+      "effect_bp": 0.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_windrider_scout",
+      "name": "风行斥候",
+      "type": "minion",
+      "cost": 3,
+      "rarity": "common",
+      "stats": {
+        "attack": 4,
+        "health": 10,
+        "defense": 0,
+        "move": 3,
+        "attack_speed": 3,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "追随强化"
+      ],
+      "effect_text": "成功追随移动后，本轮攻击+2。",
+      "effects": [
+        {
+          "trigger": "on_follow_move_success",
+          "type": "modify_stat",
+          "amount": 2,
+          "duration": "current_round",
+          "once_per_round": true,
+          "stat": "attack"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 28.8,
+      "budget_bp": 30,
+      "balance_delta": -1.2,
+      "bp_breakdown": {
+        "attack_bp": 4.8,
+        "health_bp": 8.0,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 12,
+        "speed_bp": 0,
+        "effect_bp": 4.0
+      },
+      "over_budget": false,
+      "effect_bp": 4.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_bloodblade_fighter",
+      "name": "血刃斗士",
+      "type": "minion",
+      "cost": 3,
+      "rarity": "common",
+      "stats": {
+        "attack": 7,
+        "health": 10,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 4,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "受伤强化"
+      ],
+      "effect_text": "受到伤害后，本轮攻击+2。",
+      "effects": [
+        {
+          "trigger": "on_damage_received",
+          "type": "modify_stat",
+          "amount": 2,
+          "duration": "current_round",
+          "once_per_round": true,
+          "stat": "attack"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 28.9,
+      "budget_bp": 30,
+      "balance_delta": -1.1,
+      "bp_breakdown": {
+        "attack_bp": 8.4,
+        "health_bp": 8.0,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 7,
+        "speed_bp": 3,
+        "effect_bp": 2.5
+      },
+      "over_budget": false,
+      "effect_bp": 2.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_stoneback_giant",
+      "name": "石脊巨兵",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "common",
+      "stats": {
+        "attack": 12,
+        "health": 18,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 1,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "嘲讽",
+        "圣盾"
+      ],
+      "effect_text": "嘲讽、圣盾。",
+      "effects": [
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "taunt"
+        },
+        {
+          "trigger": "on_summon",
+          "type": "grant_keyword",
+          "charges": 1,
+          "keyword": "divine_shield"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 34.8,
+      "budget_bp": 40,
+      "balance_delta": -5.2,
+      "bp_breakdown": {
+        "attack_bp": 14.4,
+        "health_bp": 14.4,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": -4,
+        "effect_bp": 10.0
+      },
+      "over_budget": false,
+      "effect_bp": 10.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_astral_observer",
+      "name": "星界观测者",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "common",
+      "stats": {
+        "attack": 2,
+        "health": 10,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 3,
+        "range": 3
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "标记"
+      ],
+      "effect_text": "以最大攻击距离命中后标记目标；下一次友军攻击该目标额外造成2伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "mark",
+          "next_ally_attack_bonus_damage": 2,
+          "consume_on_next_ally_attack": true
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 34.4,
+      "budget_bp": 40,
+      "balance_delta": -5.6,
+      "bp_breakdown": {
+        "attack_bp": 2.4,
+        "health_bp": 8.0,
+        "defense_bp": 0,
+        "range_bp": 21,
+        "move_bp": 0,
+        "speed_bp": 0,
+        "effect_bp": 3.0
+      },
+      "over_budget": false,
+      "effect_bp": 3.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_twinblade_mercenary",
+      "name": "双刃佣兵",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "common",
+      "stats": {
+        "attack": 10,
+        "health": 13,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 5,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "追伤"
+      ],
+      "effect_text": "每轮首次攻击受伤单位时额外造成2伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack",
+          "condition": "target_is_damaged",
+          "type": "deal_damage",
+          "amount": 2,
+          "once_per_round": true
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 38.9,
+      "budget_bp": 40,
+      "balance_delta": -1.1,
+      "bp_breakdown": {
+        "attack_bp": 12.0,
+        "health_bp": 10.4,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 7,
+        "speed_bp": 7,
+        "effect_bp": 2.5
+      },
+      "over_budget": false,
+      "effect_bp": 2.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_mist_priest",
+      "name": "腐雾祭司",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "common",
+      "stats": {
+        "attack": 4,
+        "health": 14,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 2,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "亡语",
+        "远程"
+      ],
+      "effect_text": "亡语：本轮击杀者攻击-2。",
+      "effects": [
+        {
+          "trigger": "on_death",
+          "type": "modify_stat",
+          "stat": "attack",
+          "amount": -2,
+          "duration": "current_round",
+          "target_rule": "last_damaging_enemy"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 35.5,
+      "budget_bp": 40,
+      "balance_delta": -4.5,
+      "bp_breakdown": {
+        "attack_bp": 4.8,
+        "health_bp": 11.2,
+        "defense_bp": 0,
+        "range_bp": 12,
+        "move_bp": 7,
+        "speed_bp": -2,
+        "effect_bp": 2.5
+      },
+      "over_budget": false,
+      "effect_bp": 2.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_dragonkin_vanguard",
+      "name": "龙裔先锋",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "common",
+      "stats": {
+        "attack": 10,
+        "health": 17,
+        "defense": 0,
+        "move": 3,
+        "attack_speed": 3,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "攻城"
+      ],
+      "effect_text": "攻击水晶时额外造成2伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack",
+          "type": "deal_damage",
+          "amount": 2,
+          "condition": "target_is_crystal"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 39.6,
+      "budget_bp": 40,
+      "balance_delta": -0.4,
+      "bp_breakdown": {
+        "attack_bp": 12.0,
+        "health_bp": 13.6,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 12,
+        "speed_bp": 0,
+        "effect_bp": 2.0
+      },
+      "over_budget": false,
+      "effect_bp": 2.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_rune_sniper",
+      "name": "符文狙击手",
+      "type": "minion",
+      "cost": 5,
+      "rarity": "common",
+      "stats": {
+        "attack": 3,
+        "health": 15,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 4,
+        "range": 3
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "追踪移动目标"
+      ],
+      "effect_text": "攻击本轮移动过的单位时额外造成2伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack",
+          "condition": "target_moved_this_round",
+          "type": "deal_damage",
+          "amount": 2
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 49.1,
+      "budget_bp": 50,
+      "balance_delta": -0.9,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 12.0,
+        "defense_bp": 0,
+        "range_bp": 21,
+        "move_bp": 7,
+        "speed_bp": 3,
+        "effect_bp": 2.5
+      },
+      "over_budget": false,
+      "effect_bp": 2.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_soul_reaper",
+      "name": "亡魂收割者",
+      "type": "minion",
+      "cost": 5,
+      "rarity": "common",
+      "stats": {
+        "attack": 12,
+        "health": 22,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 3,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "死亡成长"
+      ],
+      "effect_text": "每当己方小兵死亡，本轮攻击+1，最多叠加3次。",
+      "effects": [
+        {
+          "trigger": "on_friendly_minion_death",
+          "type": "modify_stat",
+          "amount": 1,
+          "duration": "current_round",
+          "max_triggers_per_round": 3,
+          "stat": "attack"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 44.0,
+      "budget_bp": 50,
+      "balance_delta": -6.0,
+      "bp_breakdown": {
+        "attack_bp": 14.4,
+        "health_bp": 17.6,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 7,
+        "speed_bp": 0,
+        "effect_bp": 5.0
+      },
+      "over_budget": false,
+      "effect_bp": 5.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_frost_bear",
+      "name": "霜原巨熊",
+      "type": "minion",
+      "cost": 5,
+      "rarity": "common",
+      "stats": {
+        "attack": 13,
+        "health": 24,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 2,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "嘲讽",
+        "反伤"
+      ],
+      "effect_text": "嘲讽；每轮首次受到攻击时反伤2。",
+      "effects": [
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "taunt"
+        },
+        {
+          "trigger": "on_attack_received",
+          "type": "reflect_damage",
+          "amount": 2
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 46.8,
+      "budget_bp": 50,
+      "balance_delta": -3.2,
+      "bp_breakdown": {
+        "attack_bp": 15.6,
+        "health_bp": 19.2,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 7,
+        "speed_bp": -2,
+        "effect_bp": 7.0
+      },
+      "over_budget": false,
+      "effect_bp": 7.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_temporal_executioner",
+      "name": "时空执刑官",
+      "type": "minion",
+      "cost": 5,
+      "rarity": "common",
+      "stats": {
+        "attack": 12,
+        "health": 20,
+        "defense": 0,
+        "move": 3,
+        "attack_speed": 4,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "追随强化"
+      ],
+      "effect_text": "成功追随移动后，下一次攻击额外造成3伤害。",
+      "effects": [
+        {
+          "trigger": "on_follow_move_success",
+          "type": "modify_stat",
+          "amount": 3,
+          "expires": "end_of_current_round",
+          "stat": "next_attack_damage"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 50.4,
+      "budget_bp": 50,
+      "balance_delta": 0.4,
+      "bp_breakdown": {
+        "attack_bp": 14.4,
+        "health_bp": 16.0,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 12,
+        "speed_bp": 3,
+        "effect_bp": 5.0
+      },
+      "over_budget": false,
+      "effect_bp": 5.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_lava_behemoth",
+      "name": "熔岩巨兽",
+      "type": "minion",
+      "cost": 5,
+      "rarity": "common",
+      "stats": {
+        "attack": 18,
+        "health": 28,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "亡语",
+        "范围伤害"
+      ],
+      "effect_text": "亡语：对相邻敌方单位造成4伤害。",
+      "effects": [
+        {
+          "trigger": "on_death",
+          "type": "deal_damage",
+          "amount": 4
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 48.0,
+      "budget_bp": 50,
+      "balance_delta": -2.0,
+      "bp_breakdown": {
+        "attack_bp": 21.6,
+        "health_bp": 22.4,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": -2,
+        "effect_bp": 6.0
+      },
+      "over_budget": false,
+      "effect_bp": 6.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_sky_drake_rider",
+      "name": "苍穹龙骑",
+      "type": "minion",
+      "cost": 7,
+      "rarity": "common",
+      "stats": {
+        "attack": 11,
+        "health": 20,
+        "defense": 0,
+        "move": 3,
+        "attack_speed": 4,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "追随强化",
+        "远程"
+      ],
+      "effect_text": "成功追随移动后，下一次攻击额外造成3伤害。",
+      "effects": [
+        {
+          "trigger": "on_follow_move_success",
+          "type": "modify_stat",
+          "amount": 3,
+          "expires": "end_of_current_round",
+          "stat": "next_attack_damage"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 61.2,
+      "budget_bp": 70,
+      "balance_delta": -8.8,
+      "bp_breakdown": {
+        "attack_bp": 13.2,
+        "health_bp": 16.0,
+        "defense_bp": 0,
+        "range_bp": 12,
+        "move_bp": 12,
+        "speed_bp": 3,
+        "effect_bp": 5.0
+      },
+      "over_budget": false,
+      "effect_bp": 5.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_chronos_colossus",
+      "name": "时序巨像",
+      "type": "minion",
+      "cost": 6,
+      "rarity": "common",
+      "stats": {
+        "attack": 20,
+        "health": 35,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "嘲讽",
+        "免疫强制位移"
+      ],
+      "effect_text": "嘲讽；免疫强制位移；攻击者本轮攻击-2。",
+      "effects": [
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "taunt"
+        },
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "immune_forced_displacement"
+        },
+        {
+          "trigger": "on_damage_received",
+          "type": "modify_stat",
+          "amount": -2,
+          "duration": "current_round",
+          "stat": "attack",
+          "target_rule": "last_attacker"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 59.0,
+      "budget_bp": 60,
+      "balance_delta": -1.0,
+      "bp_breakdown": {
+        "attack_bp": 24.0,
+        "health_bp": 28.0,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": -2,
+        "effect_bp": 9.0
+      },
+      "over_budget": false,
+      "effect_bp": 9.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_mist_wall_guard",
+      "name": "迷雾壁卫",
+      "type": "minion",
+      "cost": 3,
+      "rarity": "common",
+      "stats": {
+        "attack": 4,
+        "health": 12,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 2,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "嘲讽",
+        "远程减伤"
+      ],
+      "effect_text": "嘲讽；受到远程攻击时伤害减少1。",
+      "effects": [
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "taunt"
+        },
+        {
+          "trigger": "on_damage_received",
+          "type": "reduce_damage",
+          "amount": 1
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 26.4,
+      "budget_bp": 30,
+      "balance_delta": -3.6,
+      "bp_breakdown": {
+        "attack_bp": 4.8,
+        "health_bp": 9.6,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 7,
+        "speed_bp": -2,
+        "effect_bp": 7.0
+      },
+      "over_budget": false,
+      "effect_bp": 7.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_reflection_shield_guard",
+      "name": "反射盾卫",
+      "type": "minion",
+      "cost": 2,
+      "rarity": "common",
+      "stats": {
+        "attack": 5,
+        "health": 12,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "远程反伤"
+      ],
+      "effect_text": "受到远程攻击并实际承受伤害后，攻击者受到2伤害。",
+      "effects": [
+        {
+          "trigger": "on_damage_received",
+          "condition": "damage_was_dealt",
+          "type": "reflect_damage",
+          "amount": 2
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 17.1,
+      "budget_bp": 20,
+      "balance_delta": -2.9,
+      "bp_breakdown": {
+        "attack_bp": 6.0,
+        "health_bp": 9.6,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": -2,
+        "effect_bp": 3.5
+      },
+      "over_budget": false,
+      "effect_bp": 3.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_crystal_guard",
+      "name": "结晶守卫",
+      "type": "minion",
+      "cost": 3,
+      "rarity": "common",
+      "stats": {
+        "attack": 8,
+        "health": 18,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 1,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "嘲讽",
+        "免疫强制位移"
+      ],
+      "effect_text": "嘲讽；免疫强制位移。",
+      "effects": [
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "taunt"
+        },
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "immune_forced_displacement"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 26.0,
+      "budget_bp": 30,
+      "balance_delta": -4.0,
+      "bp_breakdown": {
+        "attack_bp": 9.6,
+        "health_bp": 14.4,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": -4,
+        "effect_bp": 6.0
+      },
+      "over_budget": false,
+      "effect_bp": 6.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_cold_iron_wall_guard",
+      "name": "寒铁壁卫",
+      "type": "minion",
+      "cost": 3,
+      "rarity": "common",
+      "stats": {
+        "attack": 4,
+        "health": 16,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "嘲讽",
+        "远程减伤"
+      ],
+      "effect_text": "嘲讽；受到远程攻击时伤害减少2。",
+      "effects": [
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "taunt"
+        },
+        {
+          "trigger": "on_damage_received",
+          "type": "reduce_damage",
+          "amount": 2
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 26.1,
+      "budget_bp": 30,
+      "balance_delta": -3.9,
+      "bp_breakdown": {
+        "attack_bp": 4.8,
+        "health_bp": 12.8,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": -2,
+        "effect_bp": 10.5
+      },
+      "over_budget": false,
+      "effect_bp": 10.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_void_colossus",
+      "name": "虚空巨像",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "common",
+      "stats": {
+        "attack": 9,
+        "health": 26,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 1,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "嘲讽",
+        "强化反击"
+      ],
+      "effect_text": "嘲讽；反击额外造成2伤害。",
+      "effects": [
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "taunt"
+        },
+        {
+          "trigger": "on_counterattack_hit",
+          "type": "deal_damage",
+          "amount": 2
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 36.1,
+      "budget_bp": 40,
+      "balance_delta": -3.9,
+      "bp_breakdown": {
+        "attack_bp": 10.8,
+        "health_bp": 20.8,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": -4,
+        "effect_bp": 8.5
+      },
+      "over_budget": false,
+      "effect_bp": 8.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_shadowweave_stalker",
+      "name": "影织潜行者",
+      "type": "minion",
+      "cost": 3,
+      "rarity": "common",
+      "stats": {
+        "attack": 4,
+        "health": 8,
+        "defense": 0,
+        "move": 3,
+        "attack_speed": 4,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "追随强化"
+      ],
+      "effect_text": "成功追随移动后，攻击+2。",
+      "effects": [
+        {
+          "trigger": "on_follow_move_success",
+          "type": "modify_stat",
+          "amount": 2,
+          "duration": "current_round",
+          "once_per_round": true,
+          "stat": "attack"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 30.2,
+      "budget_bp": 30,
+      "balance_delta": 0.2,
+      "bp_breakdown": {
+        "attack_bp": 4.8,
+        "health_bp": 6.4,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 12,
+        "speed_bp": 3,
+        "effect_bp": 4.0
+      },
+      "over_budget": false,
+      "effect_bp": 4.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_temporal_hunter",
+      "name": "时序猎手",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "common",
+      "stats": {
+        "attack": 3,
+        "health": 9,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 4,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "追随强化",
+        "远程"
+      ],
+      "effect_text": "成功追随移动后，攻击+2。",
+      "effects": [
+        {
+          "trigger": "on_follow_move_success",
+          "type": "modify_stat",
+          "amount": 2,
+          "duration": "current_round",
+          "once_per_round": true,
+          "stat": "attack"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 36.8,
+      "budget_bp": 40,
+      "balance_delta": -3.2,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 7.2,
+        "defense_bp": 0,
+        "range_bp": 12,
+        "move_bp": 7,
+        "speed_bp": 3,
+        "effect_bp": 4.0
+      },
+      "over_budget": false,
+      "effect_bp": 4.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_sunchaser_knight",
+      "name": "逐日骑士",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "common",
+      "stats": {
+        "attack": 8,
+        "health": 14,
+        "defense": 0,
+        "move": 3,
+        "attack_speed": 4,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "追随强化"
+      ],
+      "effect_text": "成功追随移动后，攻击+2。",
+      "effects": [
+        {
+          "trigger": "on_follow_move_success",
+          "type": "modify_stat",
+          "amount": 2,
+          "duration": "current_round",
+          "once_per_round": true,
+          "stat": "attack"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 39.8,
+      "budget_bp": 40,
+      "balance_delta": -0.2,
+      "bp_breakdown": {
+        "attack_bp": 9.6,
+        "health_bp": 11.2,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 12,
+        "speed_bp": 3,
+        "effect_bp": 4.0
+      },
+      "over_budget": false,
+      "effect_bp": 4.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_abyss_stalker",
+      "name": "深渊潜伏者",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "common",
+      "stats": {
+        "attack": 6,
+        "health": 10,
+        "defense": 0,
+        "move": 3,
+        "attack_speed": 5,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "追伤"
+      ],
+      "effect_text": "攻击已受伤单位时，额外造成3伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack",
+          "condition": "target_is_damaged",
+          "type": "deal_damage",
+          "amount": 3
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 37.8,
+      "budget_bp": 40,
+      "balance_delta": -2.2,
+      "bp_breakdown": {
+        "attack_bp": 7.2,
+        "health_bp": 8.0,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 12,
+        "speed_bp": 7,
+        "effect_bp": 3.6
+      },
+      "over_budget": false,
+      "effect_bp": 3.6,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_rift_rusher",
+      "name": "裂隙奔袭者",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "common",
+      "stats": {
+        "attack": 5,
+        "health": 9,
+        "defense": 0,
+        "move": 4,
+        "attack_speed": 4,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "追随强化"
+      ],
+      "effect_text": "成功追随移动后，攻击+2。",
+      "effects": [
+        {
+          "trigger": "on_follow_move_success",
+          "type": "modify_stat",
+          "amount": 2,
+          "duration": "current_round",
+          "once_per_round": true,
+          "stat": "attack"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 36.2,
+      "budget_bp": 40,
+      "balance_delta": -3.8,
+      "bp_breakdown": {
+        "attack_bp": 6.0,
+        "health_bp": 7.2,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 16,
+        "speed_bp": 3,
+        "effect_bp": 4.0
+      },
+      "over_budget": false,
+      "effect_bp": 4.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_wasteland_breaker",
+      "name": "荒原破阵者",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "common",
+      "stats": {
+        "attack": 5,
+        "health": 12,
+        "defense": 0,
+        "move": 3,
+        "attack_speed": 3,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "追随强化",
+        "破嘲讽"
+      ],
+      "effect_text": "成功追随移动后攻击+1；攻击嘲讽单位时额外造成3伤害。",
+      "effects": [
+        {
+          "trigger": "on_follow_move_success",
+          "type": "modify_stat",
+          "amount": 1,
+          "duration": "current_round",
+          "once_per_round": true,
+          "stat": "attack"
+        },
+        {
+          "trigger": "on_attack",
+          "condition": "target_has_taunt",
+          "type": "deal_damage",
+          "amount": 3
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 35.1,
+      "budget_bp": 40,
+      "balance_delta": -4.9,
+      "bp_breakdown": {
+        "attack_bp": 6.0,
+        "health_bp": 9.6,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 12,
+        "speed_bp": 0,
+        "effect_bp": 7.5
+      },
+      "over_budget": false,
+      "effect_bp": 7.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_siege_engineer",
+      "name": "破城工兵",
+      "type": "minion",
+      "cost": 3,
+      "rarity": "common",
+      "stats": {
+        "attack": 5,
+        "health": 12,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 3,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "攻城"
+      ],
+      "effect_text": "攻击建筑时额外造成2伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack",
+          "condition": "target_is_building",
+          "type": "deal_damage",
+          "amount": 2
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 26.6,
+      "budget_bp": 30,
+      "balance_delta": -3.4,
+      "bp_breakdown": {
+        "attack_bp": 6.0,
+        "health_bp": 9.6,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 7,
+        "speed_bp": 0,
+        "effect_bp": 4.0
+      },
+      "over_budget": false,
+      "effect_bp": 4.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_flame_grenadier",
+      "name": "烈焰掷弹兵",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "common",
+      "stats": {
+        "attack": 5,
+        "health": 11,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 3,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "小范围溅射"
+      ],
+      "effect_text": "攻击命中后，对目标相邻的其他敌方单位造成1伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "deal_damage",
+          "amount": 1,
+          "target_rule": "other_enemy_units_adjacent_to_primary_target",
+          "max_targets": 1
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 36.3,
+      "budget_bp": 40,
+      "balance_delta": -3.7,
+      "bp_breakdown": {
+        "attack_bp": 6.0,
+        "health_bp": 8.8,
+        "defense_bp": 0,
+        "range_bp": 12,
+        "move_bp": 7,
+        "speed_bp": 0,
+        "effect_bp": 2.5
+      },
+      "over_budget": false,
+      "effect_bp": 2.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_rune_breaker",
+      "name": "符文破法者",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "common",
+      "stats": {
+        "attack": 5,
+        "health": 13,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 3,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "追伤"
+      ],
+      "effect_text": "攻击已受伤单位时，额外造成2伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack",
+          "condition": "target_is_damaged",
+          "type": "deal_damage",
+          "amount": 2
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 37.9,
+      "budget_bp": 40,
+      "balance_delta": -2.1,
+      "bp_breakdown": {
+        "attack_bp": 6.0,
+        "health_bp": 10.4,
+        "defense_bp": 0,
+        "range_bp": 12,
+        "move_bp": 7,
+        "speed_bp": 0,
+        "effect_bp": 2.5
+      },
+      "over_budget": false,
+      "effect_bp": 2.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_grave_soil_hatcher",
+      "name": "墓土孵化者",
+      "type": "minion",
+      "cost": 2,
+      "rarity": "common",
+      "stats": {
+        "attack": 6,
+        "health": 12,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "亡语"
+      ],
+      "effect_text": "亡语：召唤2/2墓土幼体。",
+      "effects": [
+        {
+          "trigger": "on_death",
+          "type": "summon",
+          "token": {
+            "attack": 2,
+            "health": 2
+          },
+          "count": 1,
+          "placement": "death_hex_or_adjacent"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 19.8,
+      "budget_bp": 20,
+      "balance_delta": -0.2,
+      "bp_breakdown": {
+        "attack_bp": 7.2,
+        "health_bp": 9.6,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": -2,
+        "effect_bp": 5.0
+      },
+      "over_budget": false,
+      "effect_bp": 5.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_undead_stitcher",
+      "name": "幽冥缝合怪",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "common",
+      "stats": {
+        "attack": 9,
+        "health": 20,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 2,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "亡语"
+      ],
+      "effect_text": "亡语：召唤2/3缝合残骸。",
+      "effects": [
+        {
+          "trigger": "on_death",
+          "type": "summon",
+          "token": {
+            "attack": 2,
+            "health": 3
+          },
+          "count": 1,
+          "placement": "death_hex_or_adjacent"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 37.8,
+      "budget_bp": 40,
+      "balance_delta": -2.2,
+      "bp_breakdown": {
+        "attack_bp": 10.8,
+        "health_bp": 16.0,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 7,
+        "speed_bp": -2,
+        "effect_bp": 6.0
+      },
+      "over_budget": false,
+      "effect_bp": 6.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_rotting_spore_swarm",
+      "name": "腐烂孢子群",
+      "type": "minion",
+      "cost": 2,
+      "rarity": "common",
+      "stats": {
+        "attack": 3,
+        "health": 8,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 2,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "亡语"
+      ],
+      "effect_text": "亡语：召唤2/2孢子幼体。",
+      "effects": [
+        {
+          "trigger": "on_death",
+          "type": "summon",
+          "token": {
+            "attack": 2,
+            "health": 2
+          },
+          "count": 1,
+          "placement": "death_hex_or_adjacent"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 20.0,
+      "budget_bp": 20,
+      "balance_delta": 0.0,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 6.4,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 7,
+        "speed_bp": -2,
+        "effect_bp": 5.0
+      },
+      "over_budget": false,
+      "effect_bp": 5.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_line_commander",
+      "name": "阵线指挥官",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "common",
+      "stats": {
+        "attack": 10,
+        "health": 18,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 3,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "阵型辅助"
+      ],
+      "effect_text": "相邻友方单位本轮移动力+1，不叠加。",
+      "effects": [
+        {
+          "trigger": "on_round_start",
+          "type": "modify_stat",
+          "amount": 1,
+          "max_targets": 2,
+          "non_stacking": true,
+          "stat": "move",
+          "target_rule": "adjacent_allies"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 37.4,
+      "budget_bp": 40,
+      "balance_delta": -2.6,
+      "bp_breakdown": {
+        "attack_bp": 12.0,
+        "health_bp": 14.4,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 7,
+        "speed_bp": 0,
+        "effect_bp": 4.0
+      },
+      "over_budget": false,
+      "effect_bp": 4.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_expedition_medic",
+      "name": "远征医师",
+      "type": "minion",
+      "cost": 3,
+      "rarity": "common",
+      "stats": {
+        "attack": 2,
+        "health": 10,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 2,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "治疗"
+      ],
+      "effect_text": "攻击后治疗相邻友军2生命。",
+      "effects": [
+        {
+          "trigger": "after_attack",
+          "type": "restore",
+          "amount": 2,
+          "max_targets": 1
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 30.4,
+      "budget_bp": 30,
+      "balance_delta": 0.4,
+      "bp_breakdown": {
+        "attack_bp": 2.4,
+        "health_bp": 8.0,
+        "defense_bp": 0,
+        "range_bp": 12,
+        "move_bp": 7,
+        "speed_bp": -2,
+        "effect_bp": 3.0
+      },
+      "over_budget": false,
+      "effect_bp": 3.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_star_pattern_medic",
+      "name": "星纹医疗官",
+      "type": "minion",
+      "cost": 3,
+      "rarity": "common",
+      "stats": {
+        "attack": 3,
+        "health": 13,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "治疗"
+      ],
+      "effect_text": "攻击后治疗相邻友军3生命。",
+      "effects": [
+        {
+          "trigger": "after_attack",
+          "type": "restore",
+          "amount": 3,
+          "max_targets": 1
+        }
+      ],
+      "balance_status": "audited_draft",
+      "designer_notes": "V1.0复核卡；BP仅为静态估值，最终强度由引擎模拟校准。",
+      "estimated_bp": 28.5,
+      "budget_bp": 30,
+      "balance_delta": -1.5,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 10.4,
+        "defense_bp": 0,
+        "range_bp": 12,
+        "move_bp": 0,
+        "speed_bp": -2,
+        "effect_bp": 4.5
+      },
+      "over_budget": false,
+      "effect_bp": 4.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "building_gate_bastion",
+      "name": "守门石垒",
+      "type": "building",
+      "cost": 2,
+      "rarity": "common",
+      "stats": {
+        "attack": 0,
+        "health": 17,
+        "defense": 0,
+        "move": 0,
+        "attack_speed": 0,
+        "range": 0
+      },
+      "attack_pattern": "none",
+      "keywords": [
+        "嘲讽",
+        "阻挡移动"
+      ],
+      "effect_text": "嘲讽；阻挡单位移动。",
+      "effects": [
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "taunt"
+        },
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "blocks_unit_movement"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 7,
+      "designer_notes": "不可移动；每方建筑上限2；阻挡能力由关键词明确决定。",
+      "estimated_bp": 20.6,
+      "budget_bp": 23.0,
+      "balance_delta": -2.4,
+      "bp_breakdown": {
+        "attack_bp": 0.0,
+        "health_bp": 13.6,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": 0,
+        "effect_bp": 7.0
+      },
+      "over_budget": false,
+      "target_selection": "manual",
+      "blocks_unit_movement": true,
+      "blocks_projectiles": false,
+      "move_immutable": true,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "building_border_arrow_tower",
+      "name": "边境箭塔",
+      "type": "building",
+      "cost": 3,
+      "rarity": "common",
+      "stats": {
+        "attack": 5,
+        "health": 14,
+        "defense": 0,
+        "move": 0,
+        "attack_speed": 3,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程建筑"
+      ],
+      "effect_text": "每轮进行一次普通直线远程攻击；每轮首次命中敌方单位时标记目标，下一次友军攻击该目标额外造成1伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "mark",
+          "next_ally_attack_bonus_damage": 1,
+          "consume_on_next_ally_attack": true
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 3.0,
+      "designer_notes": "不可移动；每方建筑上限2；阻挡能力由关键词明确决定。",
+      "estimated_bp": 32.2,
+      "budget_bp": 34.5,
+      "balance_delta": -2.3,
+      "bp_breakdown": {
+        "attack_bp": 6.0,
+        "health_bp": 11.2,
+        "defense_bp": 0,
+        "range_bp": 12,
+        "move_bp": 0,
+        "speed_bp": 0,
+        "effect_bp": 3.0
+      },
+      "over_budget": false,
+      "target_selection": "manual",
+      "blocks_unit_movement": false,
+      "blocks_projectiles": false,
+      "move_immutable": true,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "building_longbow_tower",
+      "name": "长弩塔",
+      "type": "building",
+      "cost": 4,
+      "rarity": "common",
+      "stats": {
+        "attack": 3,
+        "health": 16,
+        "defense": 0,
+        "move": 0,
+        "attack_speed": 2,
+        "range": 3
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程建筑"
+      ],
+      "effect_text": "直线弹道，受到障碍阻挡；每轮首次命中敌方单位时标记目标，下一次友军攻击该目标额外造成1伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "mark",
+          "next_ally_attack_bonus_damage": 1,
+          "consume_on_next_ally_attack": true
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 4.0,
+      "designer_notes": "不可移动；每方建筑上限2；阻挡能力由关键词明确决定。",
+      "estimated_bp": 39.4,
+      "budget_bp": 46.0,
+      "balance_delta": -6.6,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 12.8,
+        "defense_bp": 0,
+        "range_bp": 21,
+        "move_bp": 0,
+        "speed_bp": -2,
+        "effect_bp": 4.0
+      },
+      "over_budget": false,
+      "target_selection": "manual",
+      "blocks_unit_movement": false,
+      "blocks_projectiles": false,
+      "move_immutable": true,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "building_artillery_position",
+      "name": "火炮阵地",
+      "type": "building",
+      "cost": 4,
+      "rarity": "common",
+      "stats": {
+        "attack": 8,
+        "health": 18,
+        "defense": 0,
+        "move": 0,
+        "attack_speed": 1,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "范围攻击"
+      ],
+      "effect_text": "攻击目标及其相邻格，各造成2伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack_phase_start",
+          "type": "deal_damage",
+          "primary_damage": 2,
+          "adjacent_damage": 2,
+          "radius": 1,
+          "once_per_round": true
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 10,
+      "designer_notes": "不可移动；每方建筑上限2；阻挡能力由关键词明确决定。",
+      "estimated_bp": 42.0,
+      "budget_bp": 46.0,
+      "balance_delta": -4.0,
+      "bp_breakdown": {
+        "attack_bp": 9.6,
+        "health_bp": 14.4,
+        "defense_bp": 0,
+        "range_bp": 12,
+        "move_bp": 0,
+        "speed_bp": -4,
+        "effect_bp": 10.0
+      },
+      "over_budget": false,
+      "target_selection": "manual",
+      "blocks_unit_movement": false,
+      "blocks_projectiles": false,
+      "move_immutable": true,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "building_spring_of_grace",
+      "name": "圣泉",
+      "type": "building",
+      "cost": 3,
+      "rarity": "common",
+      "stats": {
+        "attack": 0,
+        "health": 22,
+        "defense": 0,
+        "move": 0,
+        "attack_speed": 0,
+        "range": 0
+      },
+      "attack_pattern": "none",
+      "keywords": [
+        "治疗建筑"
+      ],
+      "effect_text": "回合结束时治疗相邻友方单位3生命。",
+      "effects": [
+        {
+          "trigger": "on_round_end",
+          "type": "restore",
+          "amount": 3,
+          "max_targets": 1
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 12.0,
+      "designer_notes": "不可移动；每方建筑上限2；阻挡能力由关键词明确决定。",
+      "estimated_bp": 29.6,
+      "budget_bp": 34.5,
+      "balance_delta": -4.9,
+      "bp_breakdown": {
+        "attack_bp": 0.0,
+        "health_bp": 17.6,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": 0,
+        "effect_bp": 12.0
+      },
+      "over_budget": false,
+      "target_selection": "manual",
+      "blocks_unit_movement": false,
+      "blocks_projectiles": false,
+      "move_immutable": true,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "building_summoning_nest",
+      "name": "召唤巢",
+      "type": "building",
+      "cost": 3,
+      "rarity": "common",
+      "stats": {
+        "attack": 0,
+        "health": 24,
+        "defense": 0,
+        "move": 0,
+        "attack_speed": 0,
+        "range": 0
+      },
+      "attack_pattern": "none",
+      "keywords": [
+        "召唤建筑"
+      ],
+      "effect_text": "每两个回合召唤一个3/3幽灵。",
+      "effects": [
+        {
+          "trigger": "on_round_interval",
+          "round_interval": 2,
+          "type": "summon",
+          "token": {
+            "attack": 3,
+            "health": 3
+          },
+          "count": 1,
+          "placement": "adjacent_legal_empty_hex",
+          "requires_free_minion_slot": true
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 12,
+      "designer_notes": "不可移动；每方建筑上限2；阻挡能力由关键词明确决定。",
+      "estimated_bp": 31.2,
+      "budget_bp": 34.5,
+      "balance_delta": -3.3,
+      "bp_breakdown": {
+        "attack_bp": 0.0,
+        "health_bp": 19.2,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": 0,
+        "effect_bp": 12.0
+      },
+      "over_budget": false,
+      "target_selection": "manual",
+      "blocks_unit_movement": false,
+      "blocks_projectiles": false,
+      "move_immutable": true,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "building_no_pass_bulwark",
+      "name": "禁行壁垒",
+      "type": "building",
+      "cost": 3,
+      "rarity": "common",
+      "stats": {
+        "attack": 0,
+        "health": 24,
+        "defense": 0,
+        "move": 0,
+        "attack_speed": 0,
+        "range": 0
+      },
+      "attack_pattern": "none",
+      "keywords": [
+        "阻挡移动",
+        "阻挡弹道"
+      ],
+      "effect_text": "阻挡单位移动和直线弹道。",
+      "effects": [
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "blocks_unit_movement"
+        },
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "blocks_projectiles"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 14.0,
+      "designer_notes": "不可移动；每方建筑上限2；阻挡能力由关键词明确决定。",
+      "estimated_bp": 33.2,
+      "budget_bp": 34.5,
+      "balance_delta": -1.3,
+      "bp_breakdown": {
+        "attack_bp": 0.0,
+        "health_bp": 19.2,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": 0,
+        "effect_bp": 14.0
+      },
+      "over_budget": false,
+      "target_selection": "manual",
+      "blocks_unit_movement": true,
+      "blocks_projectiles": true,
+      "move_immutable": true,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "building_temporal_observatory",
+      "name": "时序观测台",
+      "type": "building",
+      "cost": 4,
+      "rarity": "common",
+      "stats": {
+        "attack": 2,
+        "health": 18,
+        "defense": 0,
+        "move": 0,
+        "attack_speed": 4,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程建筑",
+        "阵型辅助"
+      ],
+      "effect_text": "移动结束后，第一名停留在相邻格的友军本轮攻击+3。",
+      "effects": [
+        {
+          "trigger": "on_after_movement",
+          "type": "modify_stat",
+          "amount": 3,
+          "duration": "current_round",
+          "stat": "attack",
+          "target_rule": "first_adjacent_ally"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 8.5,
+      "designer_notes": "不可移动；每方建筑上限2；阻挡能力由关键词明确决定。",
+      "estimated_bp": 40.3,
+      "budget_bp": 46.0,
+      "balance_delta": -5.7,
+      "bp_breakdown": {
+        "attack_bp": 2.4,
+        "health_bp": 14.4,
+        "defense_bp": 0,
+        "range_bp": 12,
+        "move_bp": 0,
+        "speed_bp": 3,
+        "effect_bp": 8.5
+      },
+      "over_budget": false,
+      "target_selection": "manual",
+      "blocks_unit_movement": false,
+      "blocks_projectiles": false,
+      "move_immutable": true,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_vanguard_blessing",
+      "name": "先锋祝福",
+      "type": "spell",
+      "cost": 1,
+      "rarity": "draft",
+      "timing": "pre_move",
+      "target_mode": "friendly_unit",
+      "submit_phase": "before_movement_orders",
+      "cast_range": 4,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "effect_text": "指定友方单位，本轮攻击+3。",
+      "effects": [
+        {
+          "trigger": "on_spell_resolution",
+          "type": "modify_stat",
+          "amount": 3,
+          "duration": "current_round",
+          "stat": "attack",
+          "phase": "pre_move"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 9.0,
+      "target_lock": "friendly_instance",
+      "miss_policy": "resolve_on_selected_friendly_instance",
+      "designer_notes": "法术在移动指令前提交，按指定窗口结算；敌方目标不追踪移动。",
+      "estimated_bp": 9.0,
+      "budget_bp": 10,
+      "balance_delta": -1.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 5.9,
+        "timing_and_reliability_bp": 1.8,
+        "target_scope_and_positioning_bp": 1.3
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_echo_of_life",
+      "name": "生命回响",
+      "type": "spell",
+      "cost": 2,
+      "rarity": "draft",
+      "timing": "pre_move",
+      "target_mode": "friendly_unit",
+      "submit_phase": "before_movement_orders",
+      "cast_range": 4,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "effect_text": "指定友方单位，恢复6生命。",
+      "effects": [
+        {
+          "trigger": "on_spell_resolution",
+          "type": "restore",
+          "amount": 6,
+          "phase": "pre_move"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 17.5,
+      "target_lock": "friendly_instance",
+      "miss_policy": "resolve_on_selected_friendly_instance",
+      "designer_notes": "法术在移动指令前提交，按指定窗口结算；敌方目标不追踪移动。",
+      "estimated_bp": 17.5,
+      "budget_bp": 20,
+      "balance_delta": -2.5,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 11.4,
+        "timing_and_reliability_bp": 3.5,
+        "target_scope_and_positioning_bp": 2.6
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_prayer_divine_shield",
+      "name": "圣盾祷言",
+      "type": "spell",
+      "cost": 3,
+      "rarity": "draft",
+      "timing": "pre_move",
+      "target_mode": "friendly_unit",
+      "submit_phase": "before_movement_orders",
+      "cast_range": 4,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "effect_text": "指定友方单位，获得圣盾。",
+      "effects": [
+        {
+          "trigger": "on_spell_resolution",
+          "type": "grant_keyword",
+          "charges": 1,
+          "keyword": "divine_shield",
+          "phase": "pre_move"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 26.0,
+      "target_lock": "friendly_instance",
+      "miss_policy": "resolve_on_selected_friendly_instance",
+      "designer_notes": "法术在移动指令前提交，按指定窗口结算；敌方目标不追踪移动。",
+      "estimated_bp": 26.0,
+      "budget_bp": 30,
+      "balance_delta": -4.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 16.9,
+        "timing_and_reliability_bp": 5.2,
+        "target_scope_and_positioning_bp": 3.9
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_spirit_reinforcement",
+      "name": "灵体增援",
+      "type": "spell",
+      "cost": 4,
+      "rarity": "draft",
+      "timing": "pre_move",
+      "target_mode": "friendly_deployment_hex",
+      "submit_phase": "before_movement_orders",
+      "cast_range": null,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "effect_text": "在己方合法召唤区域召唤3/4灵体。",
+      "effects": [
+        {
+          "trigger": "on_spell_resolution",
+          "type": "summon",
+          "token": {
+            "attack": 3,
+            "health": 4,
+            "move": 1,
+            "attack_speed": 2,
+            "range": 1
+          },
+          "count": 1,
+          "placement": "chosen_friendly_deployment_hex",
+          "new_unit_cannot_move_this_round": true,
+          "phase": "pre_move"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 35.0,
+      "target_lock": "deployment_coordinate",
+      "miss_policy": "resolve_on_selected_friendly_instance",
+      "designer_notes": "法术在移动指令前提交，按指定窗口结算；敌方目标不追踪移动。",
+      "estimated_bp": 35.0,
+      "budget_bp": 40,
+      "balance_delta": -5.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 22.8,
+        "timing_and_reliability_bp": 7.0,
+        "target_scope_and_positioning_bp": 5.2
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_frostbind_trap",
+      "name": "霜缚陷阱",
+      "type": "spell",
+      "cost": 3,
+      "rarity": "draft",
+      "timing": "during_move",
+      "target_mode": "fixed_hex",
+      "submit_phase": "before_movement_orders",
+      "cast_range": 5,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "effect_text": "指定格子；敌方单位本轮进入该格时停止移动并受到2伤害。",
+      "effects": [
+        {
+          "trigger": "on_enemy_enter_hex",
+          "type": "deal_damage",
+          "damage": 2,
+          "max_triggers": 1,
+          "duration": "current_round",
+          "amount": 2
+        },
+        {
+          "trigger": "on_enemy_enter_hex",
+          "type": "control_movement",
+          "control": "stop",
+          "duration": "current_round"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 26.0,
+      "target_lock": "fixed_coordinate",
+      "miss_policy": "fizzle_without_refund",
+      "designer_notes": "法术在移动指令前提交，按指定窗口结算；敌方目标不追踪移动。",
+      "estimated_bp": 26.0,
+      "budget_bp": 30,
+      "balance_delta": -4.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 16.9,
+        "timing_and_reliability_bp": 5.2,
+        "target_scope_and_positioning_bp": 3.9
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_spacetime_transposition",
+      "name": "时空跃迁",
+      "type": "spell",
+      "cost": 4,
+      "rarity": "draft",
+      "timing": "during_move",
+      "target_mode": "friendly_unit_and_fixed_hex",
+      "submit_phase": "before_movement_orders",
+      "cast_range": 2,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "effect_text": "指定友方单位，传送至当前位置2格内的合法空格。",
+      "effects": [
+        {
+          "trigger": "on_spell_resolution",
+          "type": "move_unit",
+          "max_distance_from_current_position": 2,
+          "destination": "legal_empty_hex",
+          "phase": "during_move"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 35.0,
+      "target_lock": "friendly_instance_and_destination_coordinate",
+      "miss_policy": "fizzle_without_refund",
+      "designer_notes": "法术在移动指令前提交，按指定窗口结算；敌方目标不追踪移动。",
+      "estimated_bp": 35.0,
+      "budget_bp": 40,
+      "balance_delta": -5.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 21.4,
+        "timing_and_reliability_bp": 6.6,
+        "target_scope_and_positioning_bp": 5.0
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_chain_restricted_zone",
+      "name": "锁链禁域",
+      "type": "spell",
+      "cost": 3,
+      "rarity": "draft",
+      "timing": "during_move",
+      "target_mode": "two_adjacent_fixed_hexes",
+      "submit_phase": "before_movement_orders",
+      "cast_range": 5,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "effect_text": "指定两个相邻格；敌方单位移动结束时处于其中，则下一移动轮移动力-1。",
+      "effects": [
+        {
+          "trigger": "on_enemy_end_move_hex",
+          "type": "modify_stat",
+          "amount": -1,
+          "minimum": 0,
+          "marked_hex_count": 2,
+          "stat": "move",
+          "duration": "next_round"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 28.0,
+      "target_lock": "fixed_coordinate",
+      "miss_policy": "fizzle_without_refund",
+      "designer_notes": "法术在移动指令前提交，按指定窗口结算；敌方目标不追踪移动。",
+      "estimated_bp": 28.0,
+      "budget_bp": 30,
+      "balance_delta": -2.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 18.2,
+        "timing_and_reliability_bp": 5.6,
+        "target_scope_and_positioning_bp": 4.2
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_earthsplit_burst",
+      "name": "裂地爆发",
+      "type": "spell",
+      "cost": 5,
+      "rarity": "draft",
+      "timing": "during_move",
+      "target_mode": "fixed_area",
+      "submit_phase": "before_movement_orders",
+      "cast_range": 5,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "effect_text": "指定区域；移动结束时对其中敌方单位造成4伤害。",
+      "effects": [
+        {
+          "trigger": "on_enemy_end_move_area",
+          "type": "deal_damage",
+          "damage": 4,
+          "radius": 1,
+          "amount": 4
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 45.0,
+      "target_lock": "fixed_coordinate",
+      "miss_policy": "fizzle_without_refund",
+      "designer_notes": "法术在移动指令前提交，按指定窗口结算；敌方目标不追踪移动。",
+      "estimated_bp": 45.0,
+      "budget_bp": 50,
+      "balance_delta": -5.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 29.2,
+        "timing_and_reliability_bp": 9.0,
+        "target_scope_and_positioning_bp": 6.8
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_hunt_mark",
+      "name": "猎杀标记",
+      "type": "spell",
+      "cost": 2,
+      "rarity": "draft",
+      "timing": "attack_phase",
+      "target_mode": "fixed_hex",
+      "submit_phase": "before_movement_orders",
+      "cast_range": 5,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "effect_text": "指定固定格；攻击轮中，若该格存在敌方单位，本轮第一次友军攻击该单位额外造成3伤害；目标离开该格则落空。",
+      "effects": [
+        {
+          "trigger": "on_spell_resolution",
+          "type": "mark",
+          "next_ally_attack_bonus_damage": 3,
+          "tracks_enemy_unit": false,
+          "phase": "attack_phase"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 17.0,
+      "target_lock": "fixed_coordinate",
+      "miss_policy": "fizzle_without_refund",
+      "designer_notes": "法术在移动指令前提交，按指定窗口结算；敌方目标不追踪移动。",
+      "estimated_bp": 17.0,
+      "budget_bp": 20,
+      "balance_delta": -3.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 11.1,
+        "timing_and_reliability_bp": 3.4,
+        "target_scope_and_positioning_bp": 2.5
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_battleline_roar",
+      "name": "战线怒吼",
+      "type": "spell",
+      "cost": 3,
+      "rarity": "draft",
+      "timing": "attack_phase",
+      "target_mode": "friendly_unit",
+      "submit_phase": "before_movement_orders",
+      "cast_range": 4,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "effect_text": "指定友方单位，其相邻友军本轮攻击+2。",
+      "effects": [
+        {
+          "trigger": "on_spell_resolution",
+          "type": "modify_stat",
+          "amount": 2,
+          "max_targets": 3,
+          "duration": "current_round",
+          "stat": "attack",
+          "target_rule": "adjacent_allies",
+          "phase": "attack_phase"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 27.0,
+      "target_lock": "friendly_instance",
+      "miss_policy": "resolve_on_selected_friendly_instance",
+      "designer_notes": "法术在移动指令前提交，按指定窗口结算；敌方目标不追踪移动。",
+      "estimated_bp": 27.0,
+      "budget_bp": 30,
+      "balance_delta": -3.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 17.6,
+        "timing_and_reliability_bp": 5.4,
+        "target_scope_and_positioning_bp": 4.0
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_thunder_judgment",
+      "name": "雷霆审判",
+      "type": "spell",
+      "cost": 4,
+      "rarity": "draft",
+      "timing": "attack_phase",
+      "target_mode": "fixed_hex",
+      "submit_phase": "before_movement_orders",
+      "cast_range": 5,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "effect_text": "指定固定格；攻击轮开始时对该格单位造成5伤害。",
+      "effects": [
+        {
+          "trigger": "on_spell_resolution",
+          "type": "deal_damage",
+          "unit_damage": 5,
+          "tracks_enemy_unit": false,
+          "phase": "attack_phase"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 35.0,
+      "target_lock": "fixed_coordinate",
+      "miss_policy": "fizzle_without_refund",
+      "designer_notes": "法术在移动指令前提交，按指定窗口结算；敌方目标不追踪移动。",
+      "estimated_bp": 35.0,
+      "budget_bp": 40,
+      "balance_delta": -5.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 22.8,
+        "timing_and_reliability_bp": 7.0,
+        "target_scope_and_positioning_bp": 5.2
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_falling_star",
+      "name": "陨星坠落",
+      "type": "spell",
+      "cost": 7,
+      "rarity": "draft",
+      "timing": "attack_phase",
+      "target_mode": "fixed_area",
+      "submit_phase": "before_movement_orders",
+      "cast_range": 5,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "effect_text": "指定固定区域；对区域内单位造成4伤害，水晶受到2伤害。",
+      "effects": [
+        {
+          "trigger": "on_spell_resolution",
+          "type": "deal_damage",
+          "radius": 1,
+          "unit_damage": 4,
+          "crystal_damage": 2,
+          "piercing": false,
+          "tracks_enemy_unit": false,
+          "phase": "attack_phase"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "effect_bp": 64.0,
+      "target_lock": "fixed_coordinate",
+      "miss_policy": "fizzle_without_refund",
+      "designer_notes": "法术在移动指令前提交，按指定窗口结算；敌方目标不追踪移动。",
+      "estimated_bp": 64.0,
+      "budget_bp": 70,
+      "balance_delta": -6.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 41.6,
+        "timing_and_reliability_bp": 12.8,
+        "target_scope_and_positioning_bp": 9.6
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "relic_spacetime_compass",
+      "name": "时空罗盘",
+      "type": "relic",
+      "cost": 0,
+      "rarity": "draft",
+      "uses_per_game": 2,
+      "activation_by_hero": false,
+      "mana_cost": 0,
+      "submit_phase": "before_movement_orders",
+      "effect_text": "移动轮中，将一个友方单位传送至当前位置2格以内的合法空格。",
+      "effects": [
+        {
+          "trigger": "on_relic_activation",
+          "type": "move_unit",
+          "max_distance_from_current_position": 2,
+          "destination": "legal_empty_hex",
+          "phase": "during_move"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "activation_mode": "manual",
+      "timing": "during_move",
+      "target_mode": "friendly_unit",
+      "effect_bp_per_use": 7,
+      "total_effect_bp": 14,
+      "designer_notes": "独立技能释放器，不需要英雄施放；使用次数耗尽后不可再次触发。",
+      "estimated_bp": 14,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "target_tracking": "fixed_coordinate_or_friendly_instance",
+      "relic_total_value_cap_bp": 18,
+      "set": "core_v1"
+    },
+    {
+      "id": "relic_war_horn",
+      "name": "战歌号角",
+      "type": "relic",
+      "cost": 0,
+      "rarity": "draft",
+      "uses_per_game": 2,
+      "activation_by_hero": false,
+      "mana_cost": 0,
+      "submit_phase": "before_movement_orders",
+      "effect_text": "攻击轮中，指定友方单位，其相邻最多3名友军本轮攻击+2。",
+      "effects": [
+        {
+          "trigger": "on_relic_activation",
+          "type": "modify_stat",
+          "amount": 2,
+          "max_targets": 3,
+          "duration": "current_round",
+          "stat": "attack",
+          "target_rule": "adjacent_allies",
+          "phase": "attack_phase"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "activation_mode": "manual",
+      "timing": "attack_phase",
+      "target_mode": "friendly_unit",
+      "effect_bp_per_use": 6,
+      "total_effect_bp": 12,
+      "designer_notes": "独立技能释放器，不需要英雄施放；使用次数耗尽后不可再次触发。",
+      "estimated_bp": 12,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "target_tracking": "fixed_coordinate_or_friendly_instance",
+      "relic_total_value_cap_bp": 18,
+      "set": "core_v1"
+    },
+    {
+      "id": "relic_soul_lantern",
+      "name": "灵魂灯盏",
+      "type": "relic",
+      "cost": 0,
+      "rarity": "draft",
+      "uses_per_game": 2,
+      "activation_by_hero": false,
+      "mana_cost": 0,
+      "submit_phase": "before_movement_orders",
+      "effect_text": "预设触发：本轮己方小兵死亡时，在其死亡格或相邻空格召唤4/4幽魂。",
+      "effects": [
+        {
+          "trigger": "on_friendly_minion_death",
+          "type": "summon",
+          "token": {
+            "attack": 4,
+            "health": 4
+          },
+          "count": 1,
+          "placement": "death_hex_or_adjacent",
+          "requires_free_minion_slot": true
+        }
+      ],
+      "balance_status": "audited_draft",
+      "activation_mode": "triggered",
+      "timing": "on_friendly_minion_death",
+      "target_mode": "death_hex_or_adjacent",
+      "effect_bp_per_use": 8,
+      "total_effect_bp": 16,
+      "designer_notes": "独立技能释放器，不需要英雄施放；使用次数耗尽后不可再次触发。",
+      "estimated_bp": 16,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "target_tracking": "fixed_coordinate_or_friendly_instance",
+      "relic_total_value_cap_bp": 18,
+      "set": "core_v1"
+    },
+    {
+      "id": "relic_hourglass_of_fate",
+      "name": "逆命沙漏",
+      "type": "relic",
+      "cost": 0,
+      "rarity": "draft",
+      "uses_per_game": 1,
+      "activation_by_hero": false,
+      "mana_cost": 0,
+      "submit_phase": "before_movement_orders",
+      "effect_text": "选择已死亡英雄；其死亡后至少有3名己方小兵阵亡，两个完整回合后以初始形态、50%生命复活。",
+      "effects": [
+        {
+          "trigger": "on_hero_death",
+          "condition": "at_least_3_friendly_minions_have_died_after_hero_death",
+          "type": "revive",
+          "delay_full_rounds": 2,
+          "health_fraction": 0.5,
+          "uses": 1
+        }
+      ],
+      "balance_status": "audited_draft",
+      "activation_mode": "triggered",
+      "timing": "on_hero_death",
+      "target_mode": "dead_hero",
+      "effect_bp_per_use": 16,
+      "total_effect_bp": 16,
+      "designer_notes": "独立技能释放器，不需要英雄施放；使用次数耗尽后不可再次触发。",
+      "estimated_bp": 16,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "target_tracking": "fixed_coordinate_or_friendly_instance",
+      "relic_total_value_cap_bp": 18,
+      "set": "core_v1"
+    },
+    {
+      "id": "relic_astral_prism",
+      "name": "星火棱镜",
+      "type": "relic",
+      "cost": 0,
+      "rarity": "draft",
+      "uses_per_game": 1,
+      "activation_by_hero": false,
+      "mana_cost": 0,
+      "submit_phase": "before_movement_orders",
+      "effect_text": "移动结束后，对指定区域内敌方单位造成5伤害。",
+      "effects": [
+        {
+          "trigger": "on_relic_activation",
+          "type": "deal_damage",
+          "radius": 1,
+          "enemy_unit_damage": 5,
+          "tracks_enemy_unit": false,
+          "phase": "after_movement"
+        }
+      ],
+      "balance_status": "audited_draft",
+      "activation_mode": "manual",
+      "timing": "after_movement",
+      "target_mode": "fixed_area",
+      "effect_bp_per_use": 10,
+      "total_effect_bp": 10,
+      "designer_notes": "独立技能释放器，不需要英雄施放；使用次数耗尽后不可再次触发。",
+      "estimated_bp": 10,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "target_tracking": "fixed_coordinate_or_friendly_instance",
+      "relic_total_value_cap_bp": 18,
+      "set": "core_v1"
+    },
+    {
+      "id": "relic_battlefield_repairer",
+      "name": "战地修复器",
+      "type": "relic",
+      "cost": 0,
+      "rarity": "draft",
+      "uses_per_game": 2,
+      "activation_by_hero": false,
+      "mana_cost": 0,
+      "submit_phase": "before_movement_orders",
+      "effect_text": "修复一座建筑8生命，或修复水晶4生命。",
+      "effects": [
+        {
+          "trigger": "on_relic_activation",
+          "type": "restore",
+          "building_heal": 8,
+          "crystal_heal": 4
+        }
+      ],
+      "balance_status": "audited_draft",
+      "activation_mode": "manual",
+      "timing": "pre_move",
+      "target_mode": "building_or_crystal",
+      "effect_bp_per_use": 6,
+      "total_effect_bp": 12,
+      "designer_notes": "独立技能释放器，不需要英雄施放；使用次数耗尽后不可再次触发。",
+      "estimated_bp": 12,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "target_tracking": "fixed_coordinate_or_friendly_instance",
+      "relic_total_value_cap_bp": 18,
+      "set": "core_v1"
+    },
+    {
+      "id": "equipment_siege_greatsword",
+      "name": "破城巨剑",
+      "type": "equipment",
+      "cost": 3,
+      "rarity": "draft",
+      "target": "hero",
+      "effect_text": "装备英雄攻击+4。",
+      "effects": [
+        {
+          "trigger": "on_equip",
+          "type": "modify_stat",
+          "stat": "attack",
+          "amount": 4
+        }
+      ],
+      "balance_status": "manual_review",
+      "designer_notes": "装备仅增加数值或提供Buff词条；装备对象为英雄。",
+      "estimated_bp": null,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "set": "core_v1"
+    },
+    {
+      "id": "equipment_oath_armor",
+      "name": "守誓重甲",
+      "type": "equipment",
+      "cost": 3,
+      "rarity": "draft",
+      "target": "hero",
+      "effect_text": "装备英雄生命+6，获得嘲讽。",
+      "effects": [
+        {
+          "trigger": "on_equip",
+          "type": "modify_stat",
+          "stat": "health",
+          "amount": 6
+        },
+        {
+          "trigger": "on_equip",
+          "type": "grant_keyword",
+          "keyword": "taunt"
+        }
+      ],
+      "balance_status": "manual_review",
+      "designer_notes": "装备仅增加数值或提供Buff词条；装备对象为英雄。",
+      "estimated_bp": null,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "set": "core_v1"
+    },
+    {
+      "id": "equipment_windwalk_greaves",
+      "name": "风行胫甲",
+      "type": "equipment",
+      "cost": 5,
+      "rarity": "draft",
+      "target": "hero",
+      "effect_text": "移动力+1，最大生命-5；仅能装备基础移动力不超过2的英雄。",
+      "effects": [
+        {
+          "trigger": "on_equip",
+          "type": "modify_stat",
+          "stat": "move",
+          "amount": 1
+        },
+        {
+          "trigger": "on_equip",
+          "type": "modify_stat",
+          "stat": "max_health",
+          "amount": -5
+        }
+      ],
+      "balance_status": "manual_review",
+      "designer_notes": "装备仅增加数值或提供Buff词条；装备对象为英雄。",
+      "estimated_bp": null,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "set": "core_v1"
+    },
+    {
+      "id": "equipment_astral_rangefinder",
+      "name": "星界测距镜",
+      "type": "equipment",
+      "cost": 7,
+      "rarity": "draft",
+      "target": "hero",
+      "effect_text": "攻击范围+1，攻击-3，最大生命-6；仅能装备基础攻击范围为1的英雄。",
+      "effects": [
+        {
+          "trigger": "on_equip",
+          "type": "modify_stat",
+          "stat": "range",
+          "amount": 1
+        },
+        {
+          "trigger": "on_equip",
+          "type": "modify_stat",
+          "stat": "attack",
+          "amount": -3
+        },
+        {
+          "trigger": "on_equip",
+          "type": "modify_stat",
+          "stat": "max_health",
+          "amount": -6
+        }
+      ],
+      "balance_status": "manual_review",
+      "designer_notes": "装备仅增加数值或提供Buff词条；装备对象为英雄。",
+      "estimated_bp": null,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "set": "core_v1"
+    },
+    {
+      "id": "equipment_reverse_scale_charm",
+      "name": "逆鳞护符",
+      "type": "equipment",
+      "cost": 4,
+      "rarity": "draft",
+      "target": "hero",
+      "effect_text": "获得圣盾；圣盾消失后本轮攻击+2。",
+      "effects": [
+        {
+          "trigger": "on_equip",
+          "type": "grant_keyword",
+          "charges": 1,
+          "keyword": "divine_shield"
+        },
+        {
+          "trigger": "on_divine_shield_removed",
+          "type": "modify_stat",
+          "amount": 2,
+          "duration": "current_round",
+          "stat": "attack"
+        }
+      ],
+      "balance_status": "manual_review",
+      "designer_notes": "装备仅增加数值或提供Buff词条；装备对象为英雄。",
+      "estimated_bp": null,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "set": "core_v1"
+    },
+    {
+      "id": "equipment_hunters_bracer",
+      "name": "猎杀腕甲",
+      "type": "equipment",
+      "cost": 3,
+      "rarity": "draft",
+      "target": "hero",
+      "effect_text": "攻击+2；攻击已受伤敌方单位时额外造成2伤害。",
+      "effects": [
+        {
+          "trigger": "on_equip",
+          "type": "modify_stat",
+          "stat": "attack",
+          "amount": 2
+        },
+        {
+          "trigger": "on_attack",
+          "condition": "target_is_damaged",
+          "type": "deal_damage",
+          "amount": 2
+        }
+      ],
+      "balance_status": "manual_review",
+      "designer_notes": "装备仅增加数值或提供Buff词条；装备对象为英雄。",
+      "estimated_bp": null,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "set": "core_v1"
+    },
+    {
+      "id": "minion_horizon_crossbowman",
+      "name": "远界弩手",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "uncommon",
+      "stats": {
+        "attack": 3,
+        "health": 8,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 4
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "长射程"
+      ],
+      "effect_text": "直线远程攻击。攻击距离恰好为4格的目标时，额外造成1点伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack",
+          "type": "deal_damage",
+          "amount": 1
+        }
+      ],
+      "estimated_bp": 38.5,
+      "budget_bp": 40,
+      "balance_delta": -1.5,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 6.4,
+        "defense_bp": 0,
+        "range_bp": 28,
+        "move_bp": 0,
+        "speed_bp": -2,
+        "effect_bp": 2.5
+      },
+      "designer_notes": "基础长射程压制单位；射程远但生命低、移动力低。",
+      "balance_status": "audited_draft",
+      "over_budget": false,
+      "effect_bp": 2.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_ember_ballista",
+      "name": "烬星炮手",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "rare",
+      "stats": {
+        "attack": 4,
+        "health": 9,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 1,
+        "range": 4
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "长射程"
+      ],
+      "effect_text": "直线远程攻击。命中后，对目标相邻的一名其他敌方单位造成1点溅射伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "deal_damage",
+          "amount": 1,
+          "target_rule": "one_other_enemy_adjacent_to_primary_target",
+          "max_targets": 1
+        }
+      ],
+      "estimated_bp": 39.0,
+      "budget_bp": 40,
+      "balance_delta": -1.0,
+      "bp_breakdown": {
+        "attack_bp": 4.8,
+        "health_bp": 7.2,
+        "defense_bp": 0,
+        "range_bp": 28,
+        "move_bp": 0,
+        "speed_bp": -4,
+        "effect_bp": 3.0
+      },
+      "designer_notes": "小范围溅射；溅射不视为第二次攻击，不触发额外攻击效果。",
+      "balance_status": "audited_draft",
+      "over_budget": false,
+      "effect_bp": 3.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_frostline_spotter",
+      "name": "霜线观测者",
+      "type": "minion",
+      "cost": 5,
+      "rarity": "rare",
+      "stats": {
+        "attack": 2,
+        "health": 11,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 3,
+        "range": 4
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "长射程"
+      ],
+      "effect_text": "直线远程攻击。每轮首次命中敌方单位时标记目标；下一次友方单位攻击该目标时额外造成2点伤害，然后移除标记。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "mark",
+          "next_ally_attack_bonus_damage": 2,
+          "consume_on_next_ally_attack": true
+        }
+      ],
+      "estimated_bp": 49.2,
+      "budget_bp": 50,
+      "balance_delta": -0.8,
+      "bp_breakdown": {
+        "attack_bp": 2.4,
+        "health_bp": 8.8,
+        "defense_bp": 0,
+        "range_bp": 28,
+        "move_bp": 7,
+        "speed_bp": 0,
+        "effect_bp": 3.0
+      },
+      "designer_notes": "远程团队辅助；自身伤害较低，价值来自队友集火。",
+      "balance_status": "audited_draft",
+      "over_budget": false,
+      "effect_bp": 3.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_cloudpiercer",
+      "name": "穿云游侠",
+      "type": "minion",
+      "cost": 5,
+      "rarity": "uncommon",
+      "stats": {
+        "attack": 3,
+        "health": 9,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 4,
+        "range": 4
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "长射程"
+      ],
+      "effect_text": "直线远程攻击。没有额外词条。",
+      "effects": [],
+      "estimated_bp": 48.8,
+      "budget_bp": 50,
+      "balance_delta": -1.2,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 7.2,
+        "defense_bp": 0,
+        "range_bp": 28,
+        "move_bp": 7,
+        "speed_bp": 3,
+        "effect_bp": 0.0
+      },
+      "designer_notes": "较快的长射程机动单位；以低生命值和普通攻击力换取速度与射程。",
+      "balance_status": "audited_draft",
+      "over_budget": false,
+      "effect_bp": 0.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_nightcrow_sniper",
+      "name": "夜鸦狙击手",
+      "type": "minion",
+      "cost": 5,
+      "rarity": "rare",
+      "stats": {
+        "attack": 4,
+        "health": 10,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 3,
+        "range": 5
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "长射程"
+      ],
+      "effect_text": "直线远程攻击。攻击本轮已经移动过的敌方单位时，额外造成2点伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack",
+          "condition": "target_moved_this_round",
+          "type": "deal_damage",
+          "amount": 2
+        }
+      ],
+      "estimated_bp": 49.3,
+      "budget_bp": 50,
+      "balance_delta": -0.7,
+      "bp_breakdown": {
+        "attack_bp": 4.8,
+        "health_bp": 8.0,
+        "defense_bp": 0,
+        "range_bp": 34,
+        "move_bp": 0,
+        "speed_bp": 0,
+        "effect_bp": 2.5
+      },
+      "designer_notes": "惩罚移动目标；依赖预测和攻击顺序，不获得穿透能力。",
+      "balance_status": "audited_draft",
+      "over_budget": false,
+      "effect_bp": 2.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_astral_rangefinder",
+      "name": "星界测距师",
+      "type": "minion",
+      "cost": 5,
+      "rarity": "rare",
+      "stats": {
+        "attack": 2,
+        "health": 15,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 5
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "长射程"
+      ],
+      "effect_text": "直线远程攻击。每轮首次命中时标记目标；下一次友方单位攻击该目标时额外造成2点伤害，然后移除标记。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "mark",
+          "next_ally_attack_bonus_damage": 2,
+          "consume_on_next_ally_attack": true
+        }
+      ],
+      "estimated_bp": 48.9,
+      "budget_bp": 50,
+      "balance_delta": -1.1,
+      "bp_breakdown": {
+        "attack_bp": 2.4,
+        "health_bp": 12.0,
+        "defense_bp": 0,
+        "range_bp": 34,
+        "move_bp": 0,
+        "speed_bp": -2,
+        "effect_bp": 2.5
+      },
+      "designer_notes": "超远距离辅助；攻击低、移动低，适合后排定位。",
+      "balance_status": "audited_draft",
+      "over_budget": false,
+      "effect_bp": 2.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_void_whistler",
+      "name": "虚空鸣镝手",
+      "type": "minion",
+      "cost": 6,
+      "rarity": "epic",
+      "stats": {
+        "attack": 3,
+        "health": 11,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 2,
+        "range": 5
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "长射程"
+      ],
+      "effect_text": "直线远程攻击。每轮首次命中敌方单位时，使其下一轮移动力-1，最低降至0。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "modify_stat",
+          "amount": -1,
+          "minimum": 0,
+          "stat": "move",
+          "duration": "next_round"
+        }
+      ],
+      "estimated_bp": 54.9,
+      "budget_bp": 60,
+      "balance_delta": -5.1,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 8.8,
+        "defense_bp": 0,
+        "range_bp": 34,
+        "move_bp": 7,
+        "speed_bp": -2,
+        "effect_bp": 3.5
+      },
+      "designer_notes": "远程软控制；不限制目标本轮已经提交的移动。",
+      "balance_status": "audited_draft",
+      "over_budget": false,
+      "effect_bp": 3.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_sunspire_marksman",
+      "name": "日冕神射手",
+      "type": "minion",
+      "cost": 5,
+      "rarity": "epic",
+      "stats": {
+        "attack": 5,
+        "health": 9,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 3,
+        "range": 5
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "长射程"
+      ],
+      "effect_text": "直线远程攻击。攻击距离恰好为5格的目标时，额外造成1点伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack",
+          "type": "deal_damage",
+          "amount": 1
+        }
+      ],
+      "estimated_bp": 49.7,
+      "budget_bp": 50,
+      "balance_delta": -0.3,
+      "bp_breakdown": {
+        "attack_bp": 6.0,
+        "health_bp": 7.2,
+        "defense_bp": 0,
+        "range_bp": 34,
+        "move_bp": 0,
+        "speed_bp": 0,
+        "effect_bp": 2.5
+      },
+      "designer_notes": "高攻击超远射手；身板脆弱且移动力低，依靠站位。",
+      "balance_status": "audited_draft",
+      "over_budget": false,
+      "effect_bp": 2.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_gale_longbowman",
+      "name": "风暴长弓手",
+      "type": "minion",
+      "cost": 6,
+      "rarity": "rare",
+      "stats": {
+        "attack": 3,
+        "health": 8,
+        "defense": 0,
+        "move": 3,
+        "attack_speed": 3,
+        "range": 5
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "长射程"
+      ],
+      "effect_text": "直线远程攻击。没有额外词条。",
+      "effects": [],
+      "estimated_bp": 56.0,
+      "budget_bp": 60,
+      "balance_delta": -4.0,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 6.4,
+        "defense_bp": 0,
+        "range_bp": 34,
+        "move_bp": 12,
+        "speed_bp": 0,
+        "effect_bp": 0.0
+      },
+      "designer_notes": "机动型超远射手；以低生命和低攻击换取移动力3与射程5。",
+      "balance_status": "audited_draft",
+      "over_budget": false,
+      "effect_bp": 0.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_starfall_gunner",
+      "name": "星陨炮手",
+      "type": "minion",
+      "cost": 6,
+      "rarity": "epic",
+      "stats": {
+        "attack": 4,
+        "health": 10,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 6
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "长射程"
+      ],
+      "effect_text": "直线远程攻击。若本轮没有移动，攻击时额外造成2点伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack",
+          "condition": "did_not_move_this_round",
+          "type": "deal_damage",
+          "amount": 2
+        }
+      ],
+      "estimated_bp": 53.8,
+      "budget_bp": 60,
+      "balance_delta": -6.2,
+      "bp_breakdown": {
+        "attack_bp": 4.8,
+        "health_bp": 8.0,
+        "defense_bp": 0,
+        "range_bp": 40,
+        "move_bp": 0,
+        "speed_bp": -2,
+        "effect_bp": 3.0
+      },
+      "designer_notes": "极远程架设炮手；需要提前占位，移动后失去本轮增伤。",
+      "balance_status": "audited_draft",
+      "over_budget": false,
+      "effect_bp": 3.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_riftline_surveyor",
+      "name": "裂隙测绘者",
+      "type": "minion",
+      "cost": 6,
+      "rarity": "epic",
+      "stats": {
+        "attack": 2,
+        "health": 15,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 3,
+        "range": 6
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "长射程"
+      ],
+      "effect_text": "直线远程攻击。每轮首次命中敌方单位时标记目标；下一次友方单位攻击该目标时额外造成2点伤害，然后移除标记。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "mark",
+          "next_ally_attack_bonus_damage": 2,
+          "consume_on_next_ally_attack": true
+        }
+      ],
+      "estimated_bp": 56.9,
+      "budget_bp": 60,
+      "balance_delta": -3.1,
+      "bp_breakdown": {
+        "attack_bp": 2.4,
+        "health_bp": 12.0,
+        "defense_bp": 0,
+        "range_bp": 40,
+        "move_bp": 0,
+        "speed_bp": 0,
+        "effect_bp": 2.5
+      },
+      "designer_notes": "极远程团队辅助；输出低，生命中等，适合为突击单位提供集火目标。",
+      "balance_status": "audited_draft",
+      "over_budget": false,
+      "effect_bp": 2.5,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_comet_heavy_cannon",
+      "name": "彗尾重炮手",
+      "type": "minion",
+      "cost": 6,
+      "rarity": "epic",
+      "stats": {
+        "attack": 3,
+        "health": 11,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 1,
+        "range": 6
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "长射程"
+      ],
+      "effect_text": "直线远程攻击。命中后，对主要目标相邻的其他敌方单位各造成1点溅射伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "deal_damage",
+          "amount": 1,
+          "target_rule": "all_other_enemy_units_adjacent_to_primary_target"
+        }
+      ],
+      "estimated_bp": 53.4,
+      "budget_bp": 60,
+      "balance_delta": -6.6,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 8.8,
+        "defense_bp": 0,
+        "range_bp": 40,
+        "move_bp": 0,
+        "speed_bp": -4,
+        "effect_bp": 5.0
+      },
+      "designer_notes": "极远程范围压制；攻击速度慢、移动力低，溅射不穿透障碍且不额外触发攻击效果。",
+      "balance_status": "audited_draft",
+      "over_budget": false,
+      "effect_bp": 5.0,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "hero_tide_mender_lan",
+      "name": "潮汐医师·澜",
+      "type": "hero",
+      "cost": 0,
+      "rarity": "legendary",
+      "stats": {
+        "attack": 2,
+        "health": 17,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 4
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "治疗",
+        "进阶"
+      ],
+      "effect_text": "每轮首次在攻击范围4内命中敌方单位后，治疗距离澜2格内生命最低的一名友方单位2点生命。累计治疗12点生命后进阶为潮汐圣使（攻击3、生命21）；进阶后该治疗提高至3点。",
+      "evolution": {
+        "condition": {
+          "healing_done_total_gte": 12
+        },
+        "name": "潮汐圣使",
+        "stats": {
+          "attack": 3,
+          "health": 21,
+          "defense": 0,
+          "move": 1,
+          "attack_speed": 2,
+          "range": 4
+        },
+        "effect_text": "每轮首次在攻击范围4内命中后，治疗2格内生命最低友军3点生命。"
+      },
+      "death_rule": "死亡后进入墓地；不可通过普通效果复活。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "condition": "attack_distance_eq_4",
+          "type": "restore",
+          "resource": "health",
+          "target_rule": "lowest_health_ally_within_radius",
+          "radius": 2,
+          "amount": 2,
+          "amount_if_evolved": 3,
+          "once_per_round": true
+        }
+      ],
+      "balance_status": "hero_manual_review",
+      "designer_notes": "长射程支援英雄；攻击力和移动力很低，射程4是主要价值，治疗需要先成功命中且有友军在范围内。",
+      "estimated_bp": null,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "set": "core_v1"
+    },
+    {
+      "id": "hero_bastion_commander_horn",
+      "name": "壁垒统帅·霍恩",
+      "type": "hero",
+      "cost": 0,
+      "rarity": "legendary",
+      "stats": {
+        "attack": 5,
+        "health": 22,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "建筑协同",
+        "嘲讽"
+      ],
+      "effect_text": "嘲讽。己方两座建筑同时在场并持续至回合结束后，进阶为钢壁统帅（攻击7、生命27）；进阶后距离霍恩2格内的友方建筑每轮首次受到攻击时，攻击者受到2点伤害。",
+      "evolution": {
+        "condition": {
+          "friendly_buildings_alive_at_round_end_gte": 2,
+          "consecutive_rounds": 1
+        },
+        "name": "钢壁统帅",
+        "stats": {
+          "attack": 7,
+          "health": 27,
+          "defense": 0,
+          "move": 1,
+          "attack_speed": 2,
+          "range": 1
+        },
+        "effect_text": "距离霍恩2格内的友方建筑每轮首次受到攻击时，攻击者受到2点伤害。"
+      },
+      "death_rule": "死亡后进入墓地；不可通过普通效果复活。",
+      "effects": [
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "taunt"
+        },
+        {
+          "trigger": "on_damage_received",
+          "condition": "distance_to_hero_lte_2",
+          "type": "reflect_damage",
+          "amount": 2,
+          "once_per_round": true,
+          "requires_evolved": true
+        }
+      ],
+      "balance_status": "hero_manual_review",
+      "designer_notes": "建筑防守体系核心；需要占用两座建筑上限并维持阵线，进阶条件并非自动达成。",
+      "estimated_bp": null,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "set": "core_v1"
+    },
+    {
+      "id": "minion_ashfield_runner",
+      "name": "灰烬疾行者",
+      "type": "minion",
+      "cost": 1,
+      "rarity": "common",
+      "stats": {
+        "attack": 3,
+        "health": 5,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 3,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [],
+      "effect_text": "成功追随移动后，本轮攻击+1。",
+      "effects": [
+        {
+          "trigger": "on_follow_move_success",
+          "type": "modify_stat",
+          "amount": 1,
+          "duration": "current_round",
+          "once_per_round": true,
+          "stat": "attack"
+        }
+      ],
+      "effect_bp": 2.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "低费追击填曲线；基础身材偏轻，价值来自追随。",
+      "estimated_bp": 9.6,
+      "budget_bp": 10,
+      "balance_delta": -0.4,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 4.0,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": 0,
+        "effect_bp": 2.0
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_burrow_guard",
+      "name": "地穴守卒",
+      "type": "minion",
+      "cost": 2,
+      "rarity": "common",
+      "stats": {
+        "attack": 6,
+        "health": 10,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "嘲讽"
+      ],
+      "effect_text": "嘲讽。",
+      "effects": [
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "taunt"
+        }
+      ],
+      "effect_bp": 4.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "低费单格堵路者；移动力和速度偏低，避免追击。",
+      "estimated_bp": 17.2,
+      "budget_bp": 20,
+      "balance_delta": -2.8,
+      "bp_breakdown": {
+        "attack_bp": 7.2,
+        "health_bp": 8.0,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": -2,
+        "effect_bp": 4.0
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_spearline_veteran",
+      "name": "枪阵老兵",
+      "type": "minion",
+      "cost": 3,
+      "rarity": "common",
+      "stats": {
+        "attack": 4,
+        "health": 8,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 3,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程"
+      ],
+      "effect_text": "攻击范围2；反击造成伤害后，本轮攻击+1。",
+      "effects": [
+        {
+          "trigger": "on_counterattack_hit",
+          "type": "modify_stat",
+          "amount": 1,
+          "duration": "current_round",
+          "stat": "attack"
+        }
+      ],
+      "effect_bp": 2.5,
+      "balance_status": "audited_draft",
+      "designer_notes": "短距阵线单位；射程2提升目标覆盖，身材克制。",
+      "estimated_bp": 25.7,
+      "budget_bp": 30,
+      "balance_delta": -4.3,
+      "bp_breakdown": {
+        "attack_bp": 4.8,
+        "health_bp": 6.4,
+        "defense_bp": 0,
+        "range_bp": 12,
+        "move_bp": 0,
+        "speed_bp": 0,
+        "effect_bp": 2.5
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_thorn_ambusher",
+      "name": "荆棘伏击者",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "rare",
+      "stats": {
+        "attack": 5,
+        "health": 9,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 3,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程"
+      ],
+      "effect_text": "每轮首次受到近战攻击并实际受伤后，反伤2。",
+      "effects": [
+        {
+          "trigger": "on_damage_received",
+          "type": "reflect_damage",
+          "amount": 2,
+          "once_per_round": true
+        }
+      ],
+      "effect_bp": 3.5,
+      "balance_status": "audited_draft",
+      "designer_notes": "反近战专精；对远程和法术没有额外防护。",
+      "estimated_bp": 35.7,
+      "budget_bp": 40,
+      "balance_delta": -4.3,
+      "bp_breakdown": {
+        "attack_bp": 6.0,
+        "health_bp": 7.2,
+        "defense_bp": 0,
+        "range_bp": 12,
+        "move_bp": 7,
+        "speed_bp": 0,
+        "effect_bp": 3.5
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_windstep_assassin",
+      "name": "风踏刺客",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "rare",
+      "stats": {
+        "attack": 5,
+        "health": 8,
+        "defense": 0,
+        "move": 3,
+        "attack_speed": 5,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "机动"
+      ],
+      "effect_text": "成功追随移动后，本轮攻击+2。",
+      "effects": [
+        {
+          "trigger": "on_follow_move_success",
+          "type": "modify_stat",
+          "amount": 2,
+          "duration": "current_round",
+          "once_per_round": true,
+          "stat": "attack"
+        }
+      ],
+      "effect_bp": 4.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "高机动、高攻速近战；生命较低且攻击范围仅1。",
+      "estimated_bp": 35.4,
+      "budget_bp": 40,
+      "balance_delta": -4.6,
+      "bp_breakdown": {
+        "attack_bp": 6.0,
+        "health_bp": 6.4,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 12,
+        "speed_bp": 7,
+        "effect_bp": 4.0
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_sandglass_thrower",
+      "name": "沙漏投手",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "uncommon",
+      "stats": {
+        "attack": 3,
+        "health": 7,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 3,
+        "range": 3
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程"
+      ],
+      "effect_text": "直线远程攻击；每轮首次命中时标记目标，下一次友军攻击该目标额外造成2伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "mark",
+          "next_ally_attack_bonus_damage": 2,
+          "consume_on_next_ally_attack": true
+        }
+      ],
+      "effect_bp": 4.5,
+      "balance_status": "audited_draft",
+      "designer_notes": "射程3的标记手；身材较轻，依赖队友跟进。",
+      "estimated_bp": 34.7,
+      "budget_bp": 40,
+      "balance_delta": -5.3,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 5.6,
+        "defense_bp": 0,
+        "range_bp": 21,
+        "move_bp": 0,
+        "speed_bp": 0,
+        "effect_bp": 4.5
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_ember_ritualist",
+      "name": "余烬仪祭师",
+      "type": "minion",
+      "cost": 5,
+      "rarity": "rare",
+      "stats": {
+        "attack": 4,
+        "health": 12,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 3,
+        "range": 3
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程"
+      ],
+      "effect_text": "直线远程攻击；命中后对目标相邻的一名其他敌方单位造成1点溅射伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "deal_damage",
+          "amount": 1,
+          "target_rule": "one_other_enemy_adjacent_to_primary_target",
+          "max_targets": 1
+        }
+      ],
+      "effect_bp": 3.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "中程溅射辅助；溅射不能触发第二次攻击或连锁溅射。",
+      "estimated_bp": 45.4,
+      "budget_bp": 50,
+      "balance_delta": -4.6,
+      "bp_breakdown": {
+        "attack_bp": 4.8,
+        "health_bp": 9.6,
+        "defense_bp": 0,
+        "range_bp": 21,
+        "move_bp": 7,
+        "speed_bp": 0,
+        "effect_bp": 3.0
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_storm_javelin",
+      "name": "风暴投枪手",
+      "type": "minion",
+      "cost": 5,
+      "rarity": "rare",
+      "stats": {
+        "attack": 4,
+        "health": 9,
+        "defense": 0,
+        "move": 3,
+        "attack_speed": 4,
+        "range": 3
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "机动"
+      ],
+      "effect_text": "直线远程攻击；成功追随移动后，本轮首次攻击额外造成1伤害。",
+      "effects": [
+        {
+          "trigger": "on_follow_move_success",
+          "type": "modify_stat",
+          "amount": 1,
+          "expires": "end_of_current_round",
+          "stat": "next_attack_damage"
+        }
+      ],
+      "effect_bp": 2.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "兼具射程和机动的中程单位；低生命限制其站场时间。",
+      "estimated_bp": 50.0,
+      "budget_bp": 50,
+      "balance_delta": 0.0,
+      "bp_breakdown": {
+        "attack_bp": 4.8,
+        "health_bp": 7.2,
+        "defense_bp": 0,
+        "range_bp": 21,
+        "move_bp": 12,
+        "speed_bp": 3,
+        "effect_bp": 2.0
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_frost_witch",
+      "name": "霜痕女巫",
+      "type": "minion",
+      "cost": 5,
+      "rarity": "rare",
+      "stats": {
+        "attack": 3,
+        "health": 12,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 2,
+        "range": 3
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程"
+      ],
+      "effect_text": "直线远程攻击；每轮首次命中后，使目标下一移动轮移动力-1，最低为0。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "modify_stat",
+          "amount": -1,
+          "minimum": 0,
+          "stat": "move",
+          "duration": "next_round"
+        }
+      ],
+      "effect_bp": 3.5,
+      "balance_status": "audited_draft",
+      "designer_notes": "控制型中程射手；不改变已经提交的本轮移动。",
+      "estimated_bp": 42.7,
+      "budget_bp": 50,
+      "balance_delta": -7.3,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 9.6,
+        "defense_bp": 0,
+        "range_bp": 21,
+        "move_bp": 7,
+        "speed_bp": -2,
+        "effect_bp": 3.5
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_bone_banneret",
+      "name": "白骨旗手",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "uncommon",
+      "stats": {
+        "attack": 3,
+        "health": 11,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 2,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "亡语"
+      ],
+      "effect_text": "亡语：在死亡格或相邻空格召唤一个2/2骸骨。",
+      "effects": [
+        {
+          "trigger": "on_death",
+          "type": "summon",
+          "token": {
+            "attack": 2,
+            "health": 2
+          },
+          "count": 1,
+          "placement": "death_hex_or_adjacent"
+        }
+      ],
+      "effect_bp": 5.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "亡语铺场；衍生单位占用小兵容量，满场时不召唤。",
+      "estimated_bp": 34.4,
+      "budget_bp": 40,
+      "balance_delta": -5.6,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 8.8,
+        "defense_bp": 0,
+        "range_bp": 12,
+        "move_bp": 7,
+        "speed_bp": -2,
+        "effect_bp": 5.0
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_armor_piercer_lancer",
+      "name": "破甲枪骑",
+      "type": "minion",
+      "cost": 4,
+      "rarity": "uncommon",
+      "stats": {
+        "attack": 5,
+        "health": 9,
+        "defense": 0,
+        "move": 3,
+        "attack_speed": 3,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "机动"
+      ],
+      "effect_text": "攻击建筑时额外造成2伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack",
+          "condition": "target_is_building",
+          "type": "deal_damage",
+          "amount": 2
+        }
+      ],
+      "effect_bp": 2.5,
+      "balance_status": "audited_draft",
+      "designer_notes": "机动攻城单位；对普通单位没有额外伤害。",
+      "estimated_bp": 39.7,
+      "budget_bp": 40,
+      "balance_delta": -0.3,
+      "bp_breakdown": {
+        "attack_bp": 6.0,
+        "health_bp": 7.2,
+        "defense_bp": 0,
+        "range_bp": 12,
+        "move_bp": 12,
+        "speed_bp": 0,
+        "effect_bp": 2.5
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_umbra_spear",
+      "name": "暗幕长矛手",
+      "type": "minion",
+      "cost": 5,
+      "rarity": "rare",
+      "stats": {
+        "attack": 3,
+        "health": 10,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 3,
+        "range": 4
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "长射程"
+      ],
+      "effect_text": "直线远程攻击；每轮首次以攻击范围4命中后，标记目标，下一次友军攻击额外造成2伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "condition": "attack_distance_eq_4",
+          "type": "mark",
+          "next_ally_attack_bonus_damage": 2,
+          "consume_on_next_ally_attack": true
+        }
+      ],
+      "effect_bp": 3.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "射程4团队标记；攻击力较低，必须保持无遮挡直线。",
+      "estimated_bp": 49.6,
+      "budget_bp": 50,
+      "balance_delta": -0.4,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 8.0,
+        "defense_bp": 0,
+        "range_bp": 28,
+        "move_bp": 7,
+        "speed_bp": 0,
+        "effect_bp": 3.0
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_ancient_bowguard",
+      "name": "古弩守望者",
+      "type": "minion",
+      "cost": 5,
+      "rarity": "epic",
+      "stats": {
+        "attack": 3,
+        "health": 14,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 5
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "长射程"
+      ],
+      "effect_text": "直线远程攻击；每轮首次命中后，使目标下一轮攻击-1。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "modify_stat",
+          "amount": 1,
+          "stat": "attack",
+          "duration": "next_round"
+        }
+      ],
+      "effect_bp": 3.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "射程5压制手；移动力低、攻击低，不附带穿透。",
+      "estimated_bp": 49.8,
+      "budget_bp": 50,
+      "balance_delta": -0.2,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 11.2,
+        "defense_bp": 0,
+        "range_bp": 34,
+        "move_bp": 0,
+        "speed_bp": -2,
+        "effect_bp": 3.0
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_starwatch_sentinel",
+      "name": "星瞳哨卫",
+      "type": "minion",
+      "cost": 6,
+      "rarity": "epic",
+      "stats": {
+        "attack": 4,
+        "health": 18,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 2,
+        "range": 5
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "长射程"
+      ],
+      "effect_text": "直线远程攻击；每轮首次命中后标记目标，下一次友军攻击额外造成2伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "mark",
+          "next_ally_attack_bonus_damage": 2,
+          "consume_on_next_ally_attack": true
+        }
+      ],
+      "effect_bp": 3.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "射程5耐久辅助；低移动、低攻速，输出不高。",
+      "estimated_bp": 54.2,
+      "budget_bp": 60,
+      "balance_delta": -5.8,
+      "bp_breakdown": {
+        "attack_bp": 4.8,
+        "health_bp": 14.4,
+        "defense_bp": 0,
+        "range_bp": 34,
+        "move_bp": 0,
+        "speed_bp": -2,
+        "effect_bp": 3.0
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_void_binder",
+      "name": "虚空缚行者",
+      "type": "minion",
+      "cost": 5,
+      "rarity": "rare",
+      "stats": {
+        "attack": 4,
+        "health": 12,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 3,
+        "range": 3
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程"
+      ],
+      "effect_text": "直线远程攻击；每轮首次命中后，使目标下一轮移动力-1。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "modify_stat",
+          "amount": -1,
+          "minimum": 0,
+          "stat": "move",
+          "duration": "next_round"
+        }
+      ],
+      "effect_bp": 3.5,
+      "balance_status": "audited_draft",
+      "designer_notes": "中程软控制；与霜痕女巫相似但身材与定位不同，需避免两者同时过度普及。",
+      "estimated_bp": 45.9,
+      "budget_bp": 50,
+      "balance_delta": -4.1,
+      "bp_breakdown": {
+        "attack_bp": 4.8,
+        "health_bp": 9.6,
+        "defense_bp": 0,
+        "range_bp": 21,
+        "move_bp": 7,
+        "speed_bp": 0,
+        "effect_bp": 3.5
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_dawn_drake",
+      "name": "破晓飞龙",
+      "type": "minion",
+      "cost": 5,
+      "rarity": "epic",
+      "stats": {
+        "attack": 7,
+        "health": 13,
+        "defense": 0,
+        "move": 3,
+        "attack_speed": 4,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "机动"
+      ],
+      "effect_text": "成功追随移动后，下一次攻击额外造成2伤害。",
+      "effects": [
+        {
+          "trigger": "on_follow_move_success",
+          "type": "modify_stat",
+          "amount": 2,
+          "expires": "end_of_current_round",
+          "stat": "next_attack_damage"
+        }
+      ],
+      "effect_bp": 4.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "高机动突击单位；攻击范围2但身板偏轻。",
+      "estimated_bp": 49.8,
+      "budget_bp": 50,
+      "balance_delta": -0.2,
+      "bp_breakdown": {
+        "attack_bp": 8.4,
+        "health_bp": 10.4,
+        "defense_bp": 0,
+        "range_bp": 12,
+        "move_bp": 12,
+        "speed_bp": 3,
+        "effect_bp": 4.0
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_gale_skyhunter",
+      "name": "风暴巡空者",
+      "type": "minion",
+      "cost": 6,
+      "rarity": "epic",
+      "stats": {
+        "attack": 3,
+        "health": 9,
+        "defense": 0,
+        "move": 4,
+        "attack_speed": 4,
+        "range": 3
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程",
+        "机动"
+      ],
+      "effect_text": "直线远程攻击；攻击距离恰好为3格时额外造成1伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack",
+          "distance": 3,
+          "type": "deal_damage",
+          "amount": 1
+        }
+      ],
+      "effect_bp": 2.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "高移动中远程单位；移动4与射程3组合昂贵，生命和攻击均低。",
+      "estimated_bp": 52.8,
+      "budget_bp": 60,
+      "balance_delta": -7.2,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 7.2,
+        "defense_bp": 0,
+        "range_bp": 21,
+        "move_bp": 16,
+        "speed_bp": 3,
+        "effect_bp": 2.0
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_crystalwright",
+      "name": "晶簇工匠",
+      "type": "minion",
+      "cost": 3,
+      "rarity": "uncommon",
+      "stats": {
+        "attack": 3,
+        "health": 8,
+        "defense": 0,
+        "move": 2,
+        "attack_speed": 2,
+        "range": 2
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程"
+      ],
+      "effect_text": "攻击后修复相邻一座友方建筑2点生命。",
+      "effects": [
+        {
+          "trigger": "after_attack",
+          "type": "restore",
+          "amount": 2,
+          "max_targets": 1
+        }
+      ],
+      "effect_bp": 2.5,
+      "balance_status": "audited_draft",
+      "designer_notes": "建筑体系低费辅助；没有建筑时只是一名普通短程单位。",
+      "estimated_bp": 29.5,
+      "budget_bp": 30,
+      "balance_delta": -0.5,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 6.4,
+        "defense_bp": 0,
+        "range_bp": 12,
+        "move_bp": 7,
+        "speed_bp": -2,
+        "effect_bp": 2.5
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "minion_endtime_colossus",
+      "name": "终焉巨像",
+      "type": "minion",
+      "cost": 6,
+      "rarity": "epic",
+      "stats": {
+        "attack": 24,
+        "health": 35,
+        "defense": 0,
+        "move": 1,
+        "attack_speed": 1,
+        "range": 1
+      },
+      "attack_pattern": "melee",
+      "keywords": [
+        "嘲讽"
+      ],
+      "effect_text": "嘲讽；免疫强制位移。",
+      "effects": [
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "taunt"
+        },
+        {
+          "trigger": "passive",
+          "type": "grant_keyword",
+          "keyword": "immune_forced_displacement"
+        }
+      ],
+      "effect_bp": 6.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "高费终局肉盾；速度慢、移动低、范围1，不带圣盾，避免多重防护叠加。",
+      "estimated_bp": 58.8,
+      "budget_bp": 60,
+      "balance_delta": -1.2,
+      "bp_breakdown": {
+        "attack_bp": 28.8,
+        "health_bp": 28.0,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": -4,
+        "effect_bp": 6.0
+      },
+      "over_budget": false,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "building_longwind_watchtower",
+      "name": "长风瞭望塔",
+      "type": "building",
+      "cost": 4,
+      "rarity": "uncommon",
+      "stats": {
+        "attack": 2,
+        "health": 16,
+        "defense": 0,
+        "move": 0,
+        "attack_speed": 3,
+        "range": 4
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程建筑",
+        "长射程"
+      ],
+      "effect_text": "每轮一次直线远程攻击；每轮首次命中敌方单位时，标记目标，下一次友军攻击该目标额外造成1伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "mark",
+          "next_ally_attack_bonus_damage": 1,
+          "consume_on_next_ally_attack": true
+        }
+      ],
+      "effect_bp": 2.0,
+      "designer_notes": "射程4防守塔；不移动，生命和攻击偏低。",
+      "estimated_bp": 45.2,
+      "budget_bp": 46.0,
+      "balance_delta": -0.8,
+      "bp_breakdown": {
+        "attack_bp": 2.4,
+        "health_bp": 12.8,
+        "defense_bp": 0,
+        "range_bp": 28,
+        "move_bp": 0,
+        "speed_bp": 0,
+        "effect_bp": 2.0
+      },
+      "over_budget": false,
+      "balance_status": "audited_draft",
+      "target_selection": "manual",
+      "blocks_unit_movement": false,
+      "blocks_projectiles": false,
+      "move_immutable": true,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "building_rift_spike",
+      "name": "裂隙地钉",
+      "type": "building",
+      "cost": 2,
+      "rarity": "common",
+      "stats": {
+        "attack": 0,
+        "health": 18,
+        "defense": 0,
+        "move": 0,
+        "attack_speed": 0,
+        "range": 0
+      },
+      "attack_pattern": "none",
+      "keywords": [
+        "区域控制"
+      ],
+      "effect_text": "敌方单位在相邻格结束移动时，其下一移动轮移动力-1（每轮每名敌人最多触发一次）。",
+      "effects": [
+        {
+          "trigger": "on_enemy_end_move_hex",
+          "type": "modify_stat",
+          "amount": -1,
+          "minimum": 0,
+          "once_per_target_per_round": true,
+          "stat": "move",
+          "duration": "next_round"
+        }
+      ],
+      "effect_bp": 5.5,
+      "designer_notes": "不直接阻挡移动；通过位置控制降低敌方追击效率。",
+      "estimated_bp": 19.9,
+      "budget_bp": 23.0,
+      "balance_delta": -3.1,
+      "bp_breakdown": {
+        "attack_bp": 0.0,
+        "health_bp": 14.4,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": 0,
+        "effect_bp": 5.5
+      },
+      "over_budget": false,
+      "balance_status": "audited_draft",
+      "target_selection": "manual",
+      "blocks_unit_movement": false,
+      "blocks_projectiles": false,
+      "move_immutable": true,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "building_prism_cannon",
+      "name": "棱镜炮台",
+      "type": "building",
+      "cost": 5,
+      "rarity": "rare",
+      "stats": {
+        "attack": 3,
+        "health": 22,
+        "defense": 0,
+        "move": 0,
+        "attack_speed": 2,
+        "range": 4
+      },
+      "attack_pattern": "line",
+      "keywords": [
+        "远程建筑",
+        "溅射"
+      ],
+      "effect_text": "每轮一次直线远程攻击；命中后，对主要目标相邻的一名其他敌方单位造成1点溅射伤害。",
+      "effects": [
+        {
+          "trigger": "on_attack_hit",
+          "type": "deal_damage",
+          "amount": 1,
+          "target_rule": "one_other_enemy_adjacent_to_primary_target",
+          "max_targets": 1
+        }
+      ],
+      "effect_bp": 3.0,
+      "designer_notes": "中高费远程防御建筑；溅射有限，不获得贯穿。",
+      "estimated_bp": 50.2,
+      "budget_bp": 57.5,
+      "balance_delta": -7.3,
+      "bp_breakdown": {
+        "attack_bp": 3.6,
+        "health_bp": 17.6,
+        "defense_bp": 0,
+        "range_bp": 28,
+        "move_bp": 0,
+        "speed_bp": -2,
+        "effect_bp": 3.0
+      },
+      "over_budget": false,
+      "balance_status": "audited_draft",
+      "target_selection": "manual",
+      "blocks_unit_movement": false,
+      "blocks_projectiles": false,
+      "move_immutable": true,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "building_rebirth_greenhouse",
+      "name": "复生温室",
+      "type": "building",
+      "cost": 3,
+      "rarity": "uncommon",
+      "stats": {
+        "attack": 0,
+        "health": 28,
+        "defense": 0,
+        "move": 0,
+        "attack_speed": 0,
+        "range": 0
+      },
+      "attack_pattern": "none",
+      "keywords": [
+        "治疗建筑",
+        "亡语协同"
+      ],
+      "effect_text": "每轮结束时，治疗一名相邻友方小兵3点生命；若本轮有友方小兵死亡，改为治疗相邻友军中生命最低者4点。",
+      "effects": [
+        {
+          "trigger": "on_round_end",
+          "type": "restore",
+          "amount": 3,
+          "max_targets": 1
+        },
+        {
+          "trigger": "on_round_end",
+          "condition": "friendly_minion_died_this_round",
+          "type": "restore",
+          "amount": 4,
+          "max_targets": 1,
+          "replace_base_effect": true
+        }
+      ],
+      "effect_bp": 8.0,
+      "designer_notes": "持续治疗但需要贴近前线；不召唤衍生物，不绕过场上容量。",
+      "estimated_bp": 30.4,
+      "budget_bp": 34.5,
+      "balance_delta": -4.1,
+      "bp_breakdown": {
+        "attack_bp": 0.0,
+        "health_bp": 22.4,
+        "defense_bp": 0,
+        "range_bp": 0,
+        "move_bp": 0,
+        "speed_bp": 0,
+        "effect_bp": 8.0
+      },
+      "over_budget": false,
+      "balance_status": "audited_draft",
+      "target_selection": "manual",
+      "blocks_unit_movement": false,
+      "blocks_projectiles": false,
+      "move_immutable": true,
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_stride_command",
+      "name": "疾行号令",
+      "type": "spell",
+      "cost": 2,
+      "rarity": "uncommon",
+      "timing": "pre_move",
+      "submit_phase": "before_movement_orders",
+      "target_mode": "friendly_unit",
+      "cast_range": 4,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "target_lock": "friendly_instance",
+      "miss_policy": "resolve_on_selected_friendly_instance",
+      "effect_text": "指定一名友方单位，本轮移动力+1。",
+      "effects": [
+        {
+          "trigger": "on_spell_resolution",
+          "type": "modify_stat",
+          "amount": 1,
+          "duration": "current_round",
+          "stat": "move",
+          "phase": "pre_move"
+        }
+      ],
+      "effect_bp": 18.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "所有法术均在移动指令前提交；本卡只在timing指定窗口结算。",
+      "estimated_bp": 18.0,
+      "budget_bp": 20,
+      "balance_delta": -2.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 11.7,
+        "timing_and_reliability_bp": 3.6,
+        "target_scope_and_positioning_bp": 2.7
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_spectral_reserve",
+      "name": "幽影增援",
+      "type": "spell",
+      "cost": 3,
+      "rarity": "uncommon",
+      "timing": "pre_move",
+      "submit_phase": "before_movement_orders",
+      "target_mode": "friendly_deployment_hex",
+      "cast_range": null,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "target_lock": "fixed_coordinate",
+      "miss_policy": "resolve_on_selected_friendly_instance",
+      "effect_text": "在己方合法召唤区域召唤一个2/3幽影；该单位首轮不能移动但可以攻击。",
+      "effects": [
+        {
+          "trigger": "on_spell_resolution",
+          "type": "summon",
+          "token": {
+            "attack": 2,
+            "health": 3,
+            "move": 1,
+            "attack_speed": 2,
+            "range": 1
+          },
+          "count": 1,
+          "placement": "chosen_friendly_deployment_hex",
+          "new_unit_cannot_move_this_round": true,
+          "phase": "pre_move"
+        }
+      ],
+      "effect_bp": 26.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "所有法术均在移动指令前提交；本卡只在timing指定窗口结算。",
+      "estimated_bp": 26.0,
+      "budget_bp": 30,
+      "balance_delta": -4.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 16.9,
+        "timing_and_reliability_bp": 5.2,
+        "target_scope_and_positioning_bp": 3.9
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_frozen_corridor",
+      "name": "霜封走廊",
+      "type": "spell",
+      "cost": 3,
+      "rarity": "rare",
+      "timing": "during_move",
+      "submit_phase": "before_movement_orders",
+      "target_mode": "three_fixed_hex_line",
+      "cast_range": 5,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "target_lock": "fixed_coordinate",
+      "miss_policy": "fizzle_without_refund",
+      "effect_text": "指定一条连续3格直线；本轮第一名进入其中任一格的敌方单位停止移动并受到2伤害，触发后效果结束。",
+      "effects": [
+        {
+          "trigger": "on_enemy_enter_hex",
+          "type": "deal_damage",
+          "damage": 2,
+          "max_triggers": 1,
+          "duration": "current_round",
+          "amount": 2
+        },
+        {
+          "trigger": "on_enemy_enter_hex",
+          "type": "control_movement",
+          "control": "stop",
+          "duration": "current_round"
+        }
+      ],
+      "effect_bp": 26.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "所有法术均在移动指令前提交；本卡只在timing指定窗口结算。",
+      "estimated_bp": 26.0,
+      "budget_bp": 30,
+      "balance_delta": -4.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 16.9,
+        "timing_and_reliability_bp": 5.2,
+        "target_scope_and_positioning_bp": 3.9
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_false_trail",
+      "name": "虚径迷阵",
+      "type": "spell",
+      "cost": 3,
+      "rarity": "uncommon",
+      "timing": "during_move",
+      "submit_phase": "before_movement_orders",
+      "target_mode": "two_adjacent_fixed_hexes",
+      "cast_range": 5,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "target_lock": "fixed_coordinate",
+      "miss_policy": "fizzle_without_refund",
+      "effect_text": "指定两个相邻格；敌方单位在其中任一格结束移动时受到2伤害，且下一轮移动力-1。",
+      "effects": [
+        {
+          "trigger": "on_enemy_end_move_hex",
+          "type": "deal_damage",
+          "damage": 2,
+          "move_reduction": 1,
+          "max_triggers_per_unit": 1,
+          "amount": 2
+        },
+        {
+          "trigger": "on_enemy_end_move_hex",
+          "type": "modify_stat",
+          "stat": "move",
+          "amount": -1,
+          "duration": "next_round"
+        }
+      ],
+      "effect_bp": 26.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "所有法术均在移动指令前提交；本卡只在timing指定窗口结算。",
+      "estimated_bp": 26.0,
+      "budget_bp": 30,
+      "balance_delta": -4.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 16.9,
+        "timing_and_reliability_bp": 5.2,
+        "target_scope_and_positioning_bp": 3.9
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_breach_charge",
+      "name": "破城引爆",
+      "type": "spell",
+      "cost": 4,
+      "rarity": "rare",
+      "timing": "during_move",
+      "submit_phase": "before_movement_orders",
+      "target_mode": "fixed_hex",
+      "cast_range": 5,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "target_lock": "fixed_coordinate",
+      "miss_policy": "fizzle_without_refund",
+      "effect_text": "指定一格；若有建筑，占据该格的建筑受到6伤害，相邻敌方单位受到2伤害。若无建筑则不产生效果。",
+      "effects": [
+        {
+          "trigger": "on_spell_resolution",
+          "type": "deal_damage",
+          "building_damage": 6,
+          "adjacent_enemy_damage": 2,
+          "requires_building_at_target": true,
+          "phase": "during_move"
+        }
+      ],
+      "effect_bp": 34.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "所有法术均在移动指令前提交；本卡只在timing指定窗口结算。",
+      "estimated_bp": 34.0,
+      "budget_bp": 40,
+      "balance_delta": -6.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 22.1,
+        "timing_and_reliability_bp": 6.8,
+        "target_scope_and_positioning_bp": 5.1
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_pinpoint_volley",
+      "name": "定点齐射",
+      "type": "spell",
+      "cost": 3,
+      "rarity": "uncommon",
+      "timing": "attack_phase",
+      "submit_phase": "before_movement_orders",
+      "target_mode": "fixed_hex",
+      "cast_range": 5,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "target_lock": "fixed_coordinate",
+      "miss_policy": "fizzle_without_refund",
+      "effect_text": "攻击轮开始时，指定格上的敌方单位受到4伤害；若该格是建筑，则建筑受到5伤害。目标离开该格则落空。",
+      "effects": [
+        {
+          "trigger": "on_spell_resolution",
+          "type": "deal_damage",
+          "unit_damage": 4,
+          "building_damage": 5,
+          "tracks_enemy_unit": false,
+          "phase": "attack_phase"
+        }
+      ],
+      "effect_bp": 26.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "所有法术均在移动指令前提交；本卡只在timing指定窗口结算。",
+      "estimated_bp": 26.0,
+      "budget_bp": 30,
+      "balance_delta": -4.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 16.9,
+        "timing_and_reliability_bp": 5.2,
+        "target_scope_and_positioning_bp": 3.9
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_moonfall_pulse",
+      "name": "月陨脉冲",
+      "type": "spell",
+      "cost": 5,
+      "rarity": "epic",
+      "timing": "attack_phase",
+      "submit_phase": "before_movement_orders",
+      "target_mode": "fixed_area",
+      "cast_range": 5,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "target_lock": "fixed_coordinate",
+      "miss_policy": "fizzle_without_refund",
+      "effect_text": "攻击轮开始时，指定半径1区域内敌方单位受到2伤害、建筑受到4伤害；水晶受到1点普通伤害，不属于贯穿伤害。",
+      "effects": [
+        {
+          "trigger": "on_spell_resolution",
+          "type": "deal_damage",
+          "radius": 1,
+          "unit_damage": 2,
+          "building_damage": 4,
+          "crystal_damage": 1,
+          "piercing": false,
+          "phase": "attack_phase"
+        }
+      ],
+      "effect_bp": 45.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "所有法术均在移动指令前提交；本卡只在timing指定窗口结算。",
+      "estimated_bp": 45.0,
+      "budget_bp": 50,
+      "balance_delta": -5.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 29.2,
+        "timing_and_reliability_bp": 9.0,
+        "target_scope_and_positioning_bp": 6.8
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "spell_rally_echo",
+      "name": "回响集结",
+      "type": "spell",
+      "cost": 3,
+      "rarity": "rare",
+      "timing": "attack_phase",
+      "submit_phase": "before_movement_orders",
+      "target_mode": "friendly_unit",
+      "cast_range": 4,
+      "cast_range_status": "configured_v1",
+      "counterable": false,
+      "cancellable": false,
+      "tracks_enemy_unit": false,
+      "target_lock": "friendly_instance",
+      "miss_policy": "resolve_on_selected_friendly_instance",
+      "effect_text": "指定一名友方单位；若其本轮尚未攻击，则其本轮下一次攻击额外造成3伤害。",
+      "effects": [
+        {
+          "trigger": "on_spell_resolution",
+          "type": "modify_stat",
+          "amount": 3,
+          "requires_not_attacked_this_round": true,
+          "expires": "end_of_current_round",
+          "stat": "next_attack_damage",
+          "phase": "attack_phase"
+        }
+      ],
+      "effect_bp": 28.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "所有法术均在移动指令前提交；本卡只在timing指定窗口结算。",
+      "estimated_bp": 28.0,
+      "budget_bp": 30,
+      "balance_delta": -2.0,
+      "over_budget": false,
+      "spell_bp_components": {
+        "base_effect_bp": 18.2,
+        "timing_and_reliability_bp": 5.6,
+        "target_scope_and_positioning_bp": 4.2
+      },
+      "set": "core_v1",
+      "under_budget_15pct": false
+    },
+    {
+      "id": "relic_war_banner",
+      "name": "战线军旗",
+      "type": "relic",
+      "cost": 0,
+      "rarity": "rare",
+      "uses_per_game": 2,
+      "activation_by_hero": false,
+      "mana_cost": 0,
+      "submit_phase": "before_movement_orders",
+      "timing": "attack_phase",
+      "activation_mode": "manual",
+      "target_mode": "friendly_unit",
+      "effect_text": "攻击轮中，指定一名友方单位；其自身及最多两名相邻友军本轮攻击+1。",
+      "effects": [
+        {
+          "trigger": "on_relic_activation",
+          "type": "modify_stat",
+          "amount": 1,
+          "primary_target_and_adjacent_allies": 2,
+          "duration": "current_round",
+          "stat": "attack",
+          "target_rule": "primary_target_and_adjacent_allies",
+          "phase": "attack_phase"
+        }
+      ],
+      "effect_bp_per_use": 5.0,
+      "total_effect_bp": 10.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "小范围阵线增益；两次使用，不影响攻击次数。",
+      "estimated_bp": 10.0,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "target_tracking": "fixed_coordinate_or_friendly_instance",
+      "relic_total_value_cap_bp": 18,
+      "set": "core_v1"
+    },
+    {
+      "id": "relic_grave_bell",
+      "name": "墓铃",
+      "type": "relic",
+      "cost": 0,
+      "rarity": "epic",
+      "uses_per_game": 1,
+      "activation_by_hero": false,
+      "mana_cost": 0,
+      "submit_phase": "before_movement_orders",
+      "timing": "on_friendly_minion_death",
+      "activation_mode": "triggered",
+      "target_mode": "death_hex_or_adjacent",
+      "effect_text": "本局首次有己方小兵死亡时，可在其死亡格或相邻空格召唤一个2/2幽魂；场上小兵已满时不召唤且不消耗使用次数。",
+      "effects": [
+        {
+          "trigger": "on_friendly_minion_death",
+          "type": "summon",
+          "token": {
+            "attack": 2,
+            "health": 2
+          },
+          "count": 1,
+          "placement": "death_hex_or_adjacent",
+          "requires_free_minion_slot": true
+        }
+      ],
+      "effect_bp_per_use": 8.0,
+      "total_effect_bp": 8.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "亡语体系的单次补员；不允许绕过小兵容量。",
+      "estimated_bp": 8.0,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "target_tracking": "fixed_coordinate_or_friendly_instance",
+      "relic_total_value_cap_bp": 18,
+      "set": "core_v1"
+    },
+    {
+      "id": "relic_frost_mirror",
+      "name": "霜镜陷阱",
+      "type": "relic",
+      "cost": 0,
+      "rarity": "rare",
+      "uses_per_game": 2,
+      "activation_by_hero": false,
+      "mana_cost": 0,
+      "submit_phase": "before_movement_orders",
+      "timing": "during_move",
+      "activation_mode": "manual",
+      "target_mode": "fixed_hex",
+      "effect_text": "移动轮中预先指定一格；本轮第一名进入该格的敌方单位受到2伤害并停止移动，随后消耗一次使用次数。",
+      "effects": [
+        {
+          "trigger": "on_enemy_enter_hex",
+          "type": "deal_damage",
+          "damage": 2,
+          "max_triggers": 1,
+          "consume_one_use_on_trigger": true,
+          "amount": 2
+        },
+        {
+          "trigger": "on_enemy_enter_hex",
+          "type": "control_movement",
+          "control": "stop",
+          "duration": "current_round"
+        }
+      ],
+      "effect_bp_per_use": 5.0,
+      "total_effect_bp": 10.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "预判型单格陷阱；不追踪单位，落点为空则不触发也不消耗。",
+      "estimated_bp": 10.0,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "target_tracking": "fixed_coordinate_or_friendly_instance",
+      "relic_total_value_cap_bp": 18,
+      "set": "core_v1"
+    },
+    {
+      "id": "relic_warding_seal",
+      "name": "壁垒封印",
+      "type": "relic",
+      "cost": 0,
+      "rarity": "epic",
+      "uses_per_game": 2,
+      "activation_by_hero": false,
+      "mana_cost": 0,
+      "submit_phase": "before_movement_orders",
+      "timing": "pre_move",
+      "activation_mode": "manual",
+      "target_mode": "friendly_unit_adjacent_to_building",
+      "effect_text": "移动轮前，指定一名相邻友方建筑的友方单位；其恢复3生命并获得本轮嘲讽。",
+      "effects": [
+        {
+          "trigger": "on_relic_activation",
+          "type": "restore",
+          "heal": 3,
+          "taunt_duration": "current_round",
+          "requires_adjacent_friendly_building": true,
+          "phase": "pre_move",
+          "amount": 3
+        },
+        {
+          "trigger": "on_relic_activation",
+          "type": "grant_keyword",
+          "keyword": "taunt",
+          "duration": "current_round"
+        }
+      ],
+      "effect_bp_per_use": 6.0,
+      "total_effect_bp": 12.0,
+      "balance_status": "audited_draft",
+      "designer_notes": "保护建筑与水晶的阵地工具；需要建筑邻接条件，不能全图任意保护。",
+      "estimated_bp": 12.0,
+      "budget_bp": null,
+      "balance_delta": null,
+      "over_budget": false,
+      "target_tracking": "fixed_coordinate_or_friendly_instance",
+      "relic_total_value_cap_bp": 18,
+      "set": "core_v1"
+    }
+  ],
+  "first_version_status": "content_complete_balance_candidate_not_simulation_approved",
+  "balance_method": "static_BP_audit_plus_design_review",
+  "confirmed_rules": {
+    "board": {
+      "grid": "hex_axial",
+      "height_differences": false,
+      "one_unit_per_hex": true,
+      "movement_can_pass_through_occupied_hex": true,
+      "cannot_end_on_occupied_hex": true
+    },
+    "field_limits": {
+      "heroes_per_player": 3,
+      "minions_per_player": 7,
+      "buildings_per_player": 2,
+      "summoned_tokens_count_as_minions": true
+    },
+    "combat": {
+      "manual_target_selection": true,
+      "automatic_targeting": false,
+      "one_normal_attack_per_unit_per_round": true,
+      "attack_order": "attack_speed_descending",
+      "same_speed_tie_break": "seeded_random",
+      "counterattack_if_mutually_in_range": true,
+      "resolution_order": [
+        "counterattack",
+        "death_check",
+        "deathrattle",
+        "kill_and_evolution"
+      ]
+    },
+    "taunt": {
+      "mandatory_when_in_attack_range": true,
+      "multiple_taunts": "player_choice",
+      "spells_ignore_taunt": true
+    },
+    "defenses": {
+      "only_divine_shield": true,
+      "ordinary_shield": false
+    },
+    "projectiles": {
+      "line_attack_uses_six_hex_directions": true,
+      "friendly_units_block_projectiles": false,
+      "projectile_blocking_buildings_or_terrain_block": true,
+      "range_is_not_piercing": true
+    },
+    "crystal": {
+      "attacks": false,
+      "immune_to_piercing_damage": true
+    },
+    "spells": {
+      "all_submitted_before_movement_orders": true,
+      "resolution_windows": [
+        "pre_move",
+        "during_move",
+        "attack_phase"
+      ],
+      "enemy_target_tracking": false,
+      "counterspells": false
+    },
+    "relics": {
+      "hero_activation_required": false,
+      "limited_uses_per_game": true
+    },
+    "victory": {
+      "destroy_enemy_crystal": true,
+      "all_summonable_cards_in_graveyard_before_crystal_destroyed_is_loss": true
+    }
+  },
+  "unresolved_config": [
+    "地图尺寸、地图边界、双方出生区与水晶坐标",
+    "卡组张数、起手手牌、换牌、每回合抽牌数量、疲劳规则",
+    "法力每回合增长与上限、是否保留未使用法力",
+    "英雄首回合免费部署的具体数量限制与抽牌来源",
+    "召唤失败是否返还费用",
+    "建筑是否默认阻挡移动；卡面关键词覆盖默认值",
+    "防御属性是否启用及其结算公式（当前所有卡牌防御为0）",
+    "装备槽数量、替换与装备移除规则",
+    "奇物是否允许同回合连续使用及触发顺序",
+    "同时胜负条件与无合法相邻格时移动失败回退"
+  ],
+  "schema_version": "1.0",
+  "v1_defaults": {
+    "relic_mana_cost": 0,
+    "relic_mana_cost_is_configurable": true
+  },
+  "effect_schema_version": "1.0",
+  "effect_operations": [
+    "control_movement",
+    "deal_damage",
+    "grant_keyword",
+    "increment_counter",
+    "mark",
+    "modify_stat",
+    "move_unit",
+    "reduce_damage",
+    "reflect_damage",
+    "restore",
+    "revive",
+    "summon"
+  ]
+}

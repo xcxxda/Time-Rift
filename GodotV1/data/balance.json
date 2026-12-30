@@ -1,0 +1,1 @@
+{"mana":10,"building":1.15,"weights":{"attack":1.2,"health":0.8,"defense":1},"range":[0,0,12,21,28,34,40,45],"rangeExtra":5,"move":[0,0,7,12,16,19],"moveExtra":3,"speed":[0,-4,-2,0,3,7],"tolerance":0.5,"floor":0.85}
