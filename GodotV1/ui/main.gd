@@ -16,6 +16,8 @@ var deck_notes=[
 func _ready():
 	Engine.max_fps=60
 	setup_paint()
+	add_child(sanctum)
+	sanctum.setup()
 	combat.feel=feel
 	sound.feel=feel
 	add_child(sound)
@@ -49,6 +51,7 @@ func _process(delta):
 	sync_inputs()
 	delta*=feel.v.tempo
 	time+=delta
+	if not combat.reduced and not no_ambient:sanctum.clock+=delta
 	if feel.debug_open:feel_panel.tick(self,delta)
 	advance_combat(delta)
 	rail.step(self,delta)
@@ -62,6 +65,8 @@ func load_feedback():
 	if cfg.load("user://feedback.cfg")!=OK:return
 	combat.speed=clampi(int(cfg.get_value("battle","speed",0)),0,2)
 	combat.shake=cfg.get_value("battle","shake",true)
+	low_quality=cfg.get_value("battle","low_quality",false)
+	no_ambient=cfg.get_value("battle","no_ambient",false)
 	combat.reduced=cfg.get_value("battle","reduced",false)
 	sound.enabled=cfg.get_value("battle","sound",true)
 
@@ -69,6 +74,8 @@ func save_feedback():
 	var cfg=ConfigFile.new()
 	cfg.set_value("battle","speed",combat.speed)
 	cfg.set_value("battle","shake",combat.shake)
+	cfg.set_value("battle","low_quality",low_quality)
+	cfg.set_value("battle","no_ambient",no_ambient)
 	cfg.set_value("battle","reduced",combat.reduced)
 	cfg.set_value("battle","sound",sound.enabled)
 	cfg.save("user://feedback.cfg")
@@ -260,6 +267,7 @@ func handle_input(event):
 		else:activate(b[1],b[2])
 		return
 	if screen!="fight" or modal!="" or s.result or s.get("pending"):return
+	if sanctum.interact(self,pos):return
 	var x=cell_at(pos)
 	if x==null:return
 	var unit_here=occupant(x)
@@ -317,11 +325,13 @@ func activate(action,arg=null):
 	if key_id in ["ai","quick","duel","index"] and decks.is_empty():return
 	var i=int(action.get_slice(":",1))
 	match key_id:
-		"speed","shake","reduced","sound":
+		"speed","shake","reduced","sound","quality","ambient":
 			match key_id:
 				"speed":combat.speed=(combat.speed+1)%3
 				"shake":combat.shake=not combat.shake
 				"reduced":combat.reduced=not combat.reduced
+				"quality":low_quality=not low_quality
+				"ambient":no_ambient=not no_ambient
 				"sound":sound.enabled=not sound.enabled
 			save_feedback()
 		"quick": settings.mode="ai";begin()
@@ -392,6 +402,11 @@ func activate(action,arg=null):
 func begin():
 	if decks.is_empty():return
 	reset_cues()
+	sanctum.pulses.clear()
+	sanctum.hover.clear()
+	for core in sanctum.cores:
+		core.hp=-1
+		core.hit=-10.0
 	hand=[]
 	hand_lift.clear()
 	names={"x0":"蓝方水晶","x1":"红方水晶"}
@@ -638,6 +653,7 @@ func submit():
 	receive(bridge.request({"target":null,"revision":s.revision} if stage==ATTACK else {"actions":actions}))
 
 func _draw():
+	if screen!="fight":sanctum.render_target_update_mode=SubViewport.UPDATE_DISABLED
 	bindings.clear()
 	match screen:
 		"proof":
@@ -656,6 +672,16 @@ func _draw():
 			label_at("请交给玩家 %d"%(s.player+1),Vector2(800,360),46,GOLD,display,1)
 			label_at("双方指令已隔离，接手后可查看自己的手牌。",Vector2(800,443),21,DIM,body,1)
 			button(Rect2(648,505,304,69),"进入战场","ready",true,23)
+	if screen=="fight" and not combat.busy() and not dragging and not modal and not pick:
+		for tip in sanctum.tips:
+			if mouse.distance_to(tip[0])<12:
+				var t=tip[2]+"   ·   "+tip[1]
+				if tip.size()>3 and tip[3]:t+="  ·  "+tip[3].left(54)+("…" if tip[3].length()>54 else "")
+				var width=body.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+36
+				var at=Vector2(clampf(mouse.x,width/2,1600-width/2),maxf(36,mouse.y-48))
+				bevel_plate(Rect2(at-Vector2(width/2,20),Vector2(width,40)),INK,GOLD,9)
+				label_at(t,at,16,PAPER,body,1)
+				break
 	if modal!="":draw_modal()
 	if time<hint_until:
 		var w=clampf(body.get_string_size(hint,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+75,250,1450)
@@ -812,7 +838,8 @@ func draw_modal():
 		var labels=["速度 · "+combat.LABEL[combat.speed],"震动 · "+("开" if combat.shake else "关"),"减少动态 · "+("开" if combat.reduced else "关"),"音效 · "+("开" if sound.enabled else "关")]
 		for i in 4:
 			button(Rect2(462+i*171,661,162,46),labels[i],["speed","shake","reduced","sound"][i],false,16)
-		label_at("返回主界面将离开本局",Vector2(800,740),16,DIM,body,1)
+		button(Rect2(568,718,221,40),"场景画质 · "+("节能" if low_quality else "高"),"quality",false,16)
+		button(Rect2(811,718,221,40),"环境动态 · "+("关" if no_ambient else "开"),"ambient",false,16)
 
 	elif modal=="result":
 		var winner=s.result.winner

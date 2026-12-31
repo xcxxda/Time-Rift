@@ -1,6 +1,6 @@
 extends Control
 
-const INK = Color("0b1423")
+const INK = Color("111d2a")
 const PAPER = Color("f4f5f7")
 const GOLD = Color("efc881")
 const BRONZE = Color("a87b48")
