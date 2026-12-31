@@ -5,8 +5,10 @@ const PREVIEW=Rect2(682,185,846,531)
 const ACTIONS=["轻快","均衡","厚重","默认","保存"]
 const DEMOS=["拿牌","释放","命中","破盾","暴击","连携"]
 var combat_page=false
+var page=0
 func keys(f):
-	return f.PARAMS.keys().slice(0,7) if combat_page else f.PARAMS.keys().slice(7)
+	var bounds=[[7,21],[0,7],[21,34],[34,42]][page]
+	return f.PARAMS.keys().slice(bounds[0],bounds[1])
 
 var cursor=Vector2.ZERO
 var test_age=0.0
@@ -48,7 +50,7 @@ func input(ui,e):
 	if not e.pressed:
 		f.slider=""
 		return true
-	if Rect2(380,53,174,41).has_point(cursor):combat_page=not combat_page;return true
+	if Rect2(380,53,174,41).has_point(cursor):page=(page+1)%4;combat_page=page==1;return true
 	if Rect2(572,49,57,48).has_point(cursor):f.debug_open=false
 	for i in 5:
 		if Rect2(61+111*i,116,103,40).has_point(cursor):
@@ -59,6 +61,10 @@ func input(ui,e):
 	for i in keys(f).size():
 		if Rect2(234,170+i*44,317,40).has_point(cursor):
 			f.slider=keys(f)[i]
+			if page==3 and i>=3:
+				f.set_value(f.slider,1-f.v[f.slider])
+				f.slider=""
+				return true
 			adjust(f,f.slider,cursor.x)
 			start(ui,0 if i<6 else (1 if i<8 else (5 if i==12 else 2)))
 	for i in DEMOS.size():
@@ -75,7 +81,7 @@ func paint(ui):
 	ui.draw_rect(ui.SCREEN,Color("030712ac"))
 	ui.bevel_plate(AREA,Color("0c1727fc"),ui.GOLD,18)
 	ui.label_at("GAME FEEL   /   手感调试",Vector2(65,76),25,ui.GOLD,ui.display)
-	chip(ui,Rect2(380,53,174,41),"手感参数" if combat_page else "战斗顺序参数",combat_page)
+	chip(ui,Rect2(380,53,174,41),["战斗顺序参数","移动交互","移动与开关","手感参数"][page],page>0)
 	chip(ui,Rect2(572,53,48,41),"×",false)
 	for i in 5:chip(ui,Rect2(61+111*i,116,103,40),ACTIONS[i],f.status==ACTIONS[i])
 	for i in keys(f).size():
@@ -83,6 +89,9 @@ func paint(ui):
 		var a=f.PARAMS[k]
 		var y=190+i*44
 		ui.label_at(a[0],Vector2(67,y),17,ui.PAPER)
+		if page==3 and i>=3:
+			chip(ui,Rect2(251,y-18,282,36),"开启" if f.v[k] else "关闭",f.v[k]>0)
+			continue
 		var x=lerpf(251,537,inverse_lerp(a[1],a[2],f.v[k]))
 		ui.draw_line(Vector2(251,y),Vector2(537,y),Color("354459"),4)
 		ui.draw_line(Vector2(251,y),Vector2(x,y),ui.AZURE,4)

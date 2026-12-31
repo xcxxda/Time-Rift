@@ -4,6 +4,10 @@
 
 [主菜单](reports/lobby.png) · [选择阵容](reports/custom.png) · [首发三选一](reports/opening.png) · [预放置](reports/preview.png) · [战场](reports/battle.png) · [移动](reports/movement.png) · [临时网格](reports/grid.png) · [攻击](reports/attack.png) · [结算](reports/result.png)
 
+## 动态行动与移动更新
+
+拖出移动范围时，移动虚影会吸附到合理的可达格。点击预移动虚影可撤销，拖动可改位。仅敌方可以进攻时仍会显示行动栏。F8 面板顶部切换到移动交互和开关页。[查看实测与截图](docs/FLOW.md)
+
 ## 开始对战
 
 - **快速对战** 默认使用蓝方裂隙追击、红方霜誓防线和种子 1103。人机布阵和同屏双人可以在上方切换阵营，分别选择牌组。点种子按钮可更换序列。要指定整数种子可编辑 [data/ui.json](data/ui.json)。

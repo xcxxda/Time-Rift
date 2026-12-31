@@ -4,6 +4,7 @@ var process := {}
 var pipe: FileAccess
 var error := ""
 var runtime := {}
+var requests=0
 
 func connect_engine() -> bool:
 	var path = "res://data/runtime.json"
@@ -26,6 +27,7 @@ func connect_engine() -> bool:
 
 func request(input: Dictionary) -> Dictionary:
 	if not pipe: return {"error":error}
+	requests+=1
 	pipe.store_line(JSON.stringify(input))
 	pipe.flush()
 	var reply = pipe.get_line()

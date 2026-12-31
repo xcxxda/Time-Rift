@@ -41,6 +41,8 @@ func _ready():
 		smoke("--capture" in args)
 
 func _exit_tree():
+	for player in sound.players.values():player.stop()
+	sound.voices.clear()
 	bridge.close()
 
 func _process(delta):
@@ -50,6 +52,7 @@ func _process(delta):
 	if feel.debug_open:feel_panel.tick(self,delta)
 	advance_combat(delta)
 	rail.step(self,delta)
+	smart.tick(self,delta)
 	if not test_mode:mouse=get_local_mouse_position()
 	if screen=="fight" and not combat.busy() and (stage!=ATTACK or rail.hand_view):advance_hand(delta)
 	queue_redraw()
@@ -74,6 +77,7 @@ func advance_combat(delta):
 	if not combat.busy():return
 	combat.advance(delta,sound)
 	if not combat.busy():
+		rail.finish(self)
 		rail.focus_age=0
 		bindings.clear()
 		if s.result:modal="result"
@@ -117,6 +121,7 @@ func inspect_at(pos):
 
 func cancel_drag():
 	if dragging:
+		if smart.active(self):smart.play(self,press.card,press.card.pos,false)
 		if card_drag():start_return()
 		actions=press.actions
 		pick=press.pick
@@ -133,7 +138,7 @@ func track(card,pos,origin):
 
 func drag_to(pos):
 	if not press or dragging:return
-	var threshold=10 if press.origin=="hand" else 7
+	var threshold=feel.v.drag_px if press.origin=="move" else (10 if press.origin=="hand" else 7)
 	if pos.distance_to(press.start)<threshold:return
 	if press.origin=="attack":
 		dragging=true
@@ -141,6 +146,7 @@ func drag_to(pos):
 	hint_until=0
 	var c=press.card
 	if press.origin=="move":
+		smart.begin(self)
 		drop_action(c.id)
 		pick={"id":c.id}
 		selected={}
@@ -165,6 +171,8 @@ func release_card(pos,force):
 		return
 	var c=press.card
 	var from_board=press.origin=="move"
+	if from_board and dragging:
+		x=smart.resolve(self,pos,force)
 	if dragging:
 		if card_drag():
 			var reason=drop_error(x)
@@ -179,8 +187,13 @@ func release_card(pos,force):
 		if pick and hint_until>time:
 			cancel_drag()
 			return
+		if from_board and not pick and occupant(x).is_empty():smart.play(self,c,x,true)
 	elif from_board:
-		click_cell(c.pos,force)
+		if press.get("ghost",false):
+			smart.history.append(actions.duplicate(true))
+			drop_action(c.id)
+			clear_pick()
+		else:click_cell(c.pos,force)
 	elif press.origin=="planned":
 		drop_action(c.id)
 		refresh_plan()
@@ -209,7 +222,10 @@ func handle_input(event):
 			win.mode=Window.MODE_WINDOWED if win.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 	if event is InputEventMouseMotion:
 		mouse=event.position
-		if press:drag_to(mouse)
+		if press:
+			drag_to(mouse)
+			if smart.active(self):
+				smart.force=event.shift_pressed
 		return
 	if not event is InputEventMouseButton:return
 	var pos=event.position
@@ -248,6 +264,12 @@ func handle_input(event):
 	if x==null:return
 	var unit_here=occupant(x)
 	var plan=planned_at(x)
+	if stage==MOVE and unit_here.is_empty() and not event.shift_pressed and not pick:
+		for a in actions:
+			if same(a.get("pos"),x):
+				track(units[a.id],pos,"move")
+				press.ghost=true
+				return
 	if stage==ATTACK and not s.order.is_empty() and unit_here.get("id")==s.order[0]:
 		track(unit_here,pos,"attack")
 	elif stage==PLAY and plan and not pick:
@@ -330,7 +352,7 @@ func activate(action,arg=null):
 		"close":modal="";inspected={}
 		"lobby":
 			combat.reset()
-			rail.public_order=[]
+			rail.clear()
 			screen="lobby";modal="";pick={};actions=[]
 			if not decks.is_empty():hint_until=0
 		"help","pause","grave","log","mulligan":modal=key_id
@@ -347,6 +369,9 @@ func activate(action,arg=null):
 		"swap":queue_action({"id":arg,"kind":"mulligan"})
 		"undo":
 			if not pick.is_empty():pick={};selected={}
+			elif stage==MOVE and smart.history:
+				actions=smart.history.pop_back()
+				smart.feedback.clear()
 			elif not actions.is_empty():
 				actions.pop_back()
 				refresh_plan()
@@ -372,7 +397,7 @@ func begin():
 	names={"x0":"蓝方水晶","x1":"红方水晶"}
 	messages=[]
 	combat.reset()
-	rail.public_order=[]
+	rail.clear()
 	event_id=0
 	units={}
 	var launch=settings.duplicate(true)
@@ -401,6 +426,7 @@ func receive(state):
 	press={}
 	bindings.clear()
 	var prior=s.get("pending")
+	smart.reset()
 	s=state
 	selected={}
 	pick={}
@@ -548,6 +574,7 @@ func queue_action(a):
 	if answer.has("error"):
 		notify(answer.error)
 		return
+	if stage==MOVE:smart.history.append((press.actions if smart.active(self) else actions).duplicate(true))
 	actions=plan
 	if stage==PLAY:
 		apply_projection(answer)
@@ -576,6 +603,7 @@ func click_cell(x,force=false):
 			queue_action({"id":pick.id,"pos":x})
 			return
 		if s.moves.has(u.get("id","")):
+			if queued(u.id):smart.history.append(actions.duplicate(true))
 			drop_action(u.id)
 			pick={} if pick.get("id")==u.id else {"id":u.id}
 			return
@@ -770,7 +798,7 @@ func draw_modal():
 	label_at(title,Vector2(800,181),32,GOLD,display,1)
 	divider(Vector2(800,228),677)
 	if modal=="help":
-		var lines=["摧毁敌方水晶，或让对方英雄、小兵和建筑卡全部入墓，即可获胜。","出牌   开局三选一。召唤、装备、法术和奇物共用法力，一次确认。友方增益可选本轮召唤虚影，敌方落点固定。","棋子   金冠为英雄，银色圆座为小兵，方形城垛为建筑。左侧盾徽代表嘲讽，右侧光盾代表圣盾。金色为攻击，红色为生命。","移动   拖动预览落点射程，点敌方追随，Shift 点占格可规划换位。按住 Alt 加深格线并查看坐标。","攻击   按攻速行动，同速随机。点击红色目标或从攻击者拖向目标，嘲讽优先。远程沿六个轴向，主动与反击共用一次机会。R 反击，F 放弃，致命攻击仍可反击。","右键查看棋子和攻击范围。Esc 取消选择或打开菜单，F11 切换全屏。"]
+		var lines=["摧毁敌方水晶，或让对方英雄、小兵和建筑卡全部入墓，即可获胜。","出牌   开局三选一。召唤、装备、法术和奇物共用法力，一次确认。友方增益可选本轮召唤虚影，敌方落点固定。","棋子   金冠为英雄，银色圆座为小兵，方形城垛为建筑。左侧盾徽代表嘲讽，右侧光盾代表圣盾。金色为攻击，红色为生命。","移动   拖远自动吸附，实线为路径，虚线为方向。点虚影撤销，拖虚影改落点。点敌方追随，Shift 点占格换位。","攻击   行动栏只列可进攻者，按攻速排序，同速随机。点击或拖向红框目标。主动与反击共用一次机会。R 反击，F 放弃，致命攻击仍可反击。","右键查看棋子和攻击范围。Esc 取消选择或打开菜单，F11 切换全屏。"]
 		for i in lines.size():
 			var pos=Vector2(456,259+i*77)
 			gem(pos+Vector2(0,12),6,GOLD)
