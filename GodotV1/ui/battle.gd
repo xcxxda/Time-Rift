@@ -42,13 +42,18 @@ var row_step=69.0
 var tilt=.058
 var tactical=false
 
+var projected_centers={}
 var hex_cache={}
 var edge_cache={}
 var buffered={}
 var smart=preload("res://ui/smart_move.gd").new()
+
+var low_quality=false
+var no_ambient=false
 var rail=preload("res://ui/battle_timeline.gd").new()
 
 func configure_field():
+	projected_centers.clear()
 	hex_cache.clear()
 	edge_cache.clear()
 	var across=1.0
@@ -59,16 +64,25 @@ func configure_field():
 	lane_width=435.0/across
 	row_step=290.0/depth
 	radius=minf(47.0,row_step*.64)
+	if not sanctum.built:sanctum.floor_mesh(self)
 
 func perspective(y):
 	return 1.0+tilt*(y-center.y)/290.0
 
-func cell_center(x):
+func layout_center(x):
 	var side=1.0 if s.player==0 else -1.0
 	var y=center.y-side*(x[0]+.5*x[1])*row_step
 	return Vector2(center.x+side*x[1]*lane_width*perspective(y),y)
 
+func cell_center(x):
+	if not sanctum.built:return layout_center(x)
+	var address=Vector3i(int(x[0]),int(x[1]),int(s.player))
+	if not projected_centers.has(address):projected_centers[address]=sanctum.project(layout_center(x))
+	return projected_centers[address]
+
 func cell_at(pos):
+	if sanctum.built:pos=sanctum.project(pos)
+
 	if not s.has("cells"):return null
 	var sign_side=1.0 if s.player==0 else -1.0
 	var col=(pos.x-center.x)*sign_side/(lane_width*maxf(.3,perspective(pos.y)))
@@ -388,8 +402,8 @@ func draw_tile(x):
 	if over and u:hovered=u
 	var pts=ground_hex(x)
 	var strong=tactical or show_coords
-	draw_colored_polygon(pts.slice(0,6),Color(0,0,0,.22 if strong else .105))
-	draw_polyline(pts,Color(0,0,0,.65 if strong else .29),1.8 if strong else 1.25,true)
+	draw_colored_polygon(pts.slice(0,6),Color(0,0,0,.14 if strong else .012))
+	draw_polyline(pts,Color(0,0,0,.55 if strong else .045),1.8 if strong else 1.25,true)
 	if strong:
 		if not u:label_at(key(x),p+Vector2(0,16),15,PAPER,latin,1)
 	else:
@@ -400,7 +414,7 @@ func draw_tile(x):
 				lines.append(pts[i])
 				lines.append(pts[i].lerp(pts[i+1],.12))
 			edge_cache[key_xy]=lines
-		draw_multiline(edge_cache[key_xy],Color("09080263"),1.5,true)
+		draw_multiline(edge_cache[key_xy],Color("09080216"),1.5,true)
 		if over:
 			draw_colored_polygon(pts.slice(0,6),Color("ffefe320"))
 			draw_polyline(pts,Color("110e0ced"),2,true)
@@ -441,84 +455,23 @@ func draw_tile(x):
 		draw_circle(p,6,Color("24150670"))
 		draw_circle(p,3.5,Color(accent,alpha))
 
-func field_fx():
-	for origin in [Vector2(240,346),Vector2(1386,343),Vector2(1548,531)]:
-		var flame=.5+.17*sin(time*4+origin.x)+.12*sin(time*11+origin.y)
-		for i in 9:draw_circle(origin,49-i*5,Color(1,.4,.08,.027*flame))
-		for i in 8:
-			var t=fmod(i*.727+time*(.27+i*.023),1.0)
-			var p=origin+Vector2(8*sin(i*14+t*4)+18*t*t,-t*76)
-			draw_circle(p,1.1,Color(1,.67,.23,.8*sin(t*PI)))
-	for i in 36:
-		var t=fmod(i*.347+time*.051,1.0)
-		var p=Vector2(240+fmod(i*139.0+143*t,1050.0),165+fmod(i*79,510)-55*t)
-		draw_circle(p,1.28,Color(1,.9,.67,.48*sin(t*PI)))
-
-func draw_crystal(u,p):
-	var color=Color("11cfff") if u.owner==0 else Color("ff3722")
-	var base=p+Vector2(0,24)
-	for i in 15:draw_circle(p,52-3*i,Color(color,.035))
-	ellipse(base+Vector2(0,5),Vector2(37,13),Color("040710bd"))
-	ellipse(base+Vector2(0,3),Vector2(35,13),Color("70401f"))
-	ellipse(base,Vector2(35,13),GOLD)
-	ellipse(base,Vector2(33,12),Color("16233a"))
-	ellipse(base,Vector2(28,9),BRONZE)
-	ellipse(base,Vector2(26,8),color.darkened(.4))
-	ellipse(base,Vector2(20,5),color)
-	for i in 14:
-		var n=Vector2.from_angle(i*TAU/14)
-		draw_line(base+Vector2(28,9)*n,base+Vector2(34,13)*n,GOLD,1.4,true)
-	for i in 2:
-		var side=1-i*2
-		draw_shard(p+Vector2(side*27,sin(time*2+side)*3+6),color,.36,side*time*.75)
-	draw_shard(p+Vector2(0,sin(time*1.9)*2-5),color,.88,time*.38)
-	for i in 12:
-		var t=fmod(time*.43+i*.293,1)
-		var pos=base+Vector2(32*sin(15*i+time*.63),-t*82)
-		draw_circle(pos,1.45,Color(PAPER,sin(t*PI)*.85))
-
-# Project the two spinning belts of facets, with a light source above the left shoulder.
-func draw_shard(p,c,k,angle):
-	var tip=p-Vector2(0,35*k)
-	var foot=p+Vector2(0,30*k)
-	for i in 8:
-		var theta=angle+TAU*i/8
-		if sin(theta+PI/8)<=0:continue
-		var l=Vector2.from_angle(theta)
-		var r=Vector2.from_angle(theta+PI/4)
-		var a=p+Vector2(20,6)*l*k-Vector2(0,8*k)
-		var b=p+Vector2(20,6)*r*k-Vector2(0,8*k)
-		var d=a+Vector2(0,14*k)
-		var e=b+Vector2(0,14*k)
-		if abs(a.x-b.x)<.02:continue
-		var shine=pow(max(0,cos(theta+PI/8-2.05)),18)
-		var lit=c.lightened(shine*.81)
-		var dark=c.darkened(.62)
-		if abs((a-tip).cross(b-tip))>.2:
-			draw_polygon(PackedVector2Array([tip,a,b]),PackedColorArray([PAPER,lit,c.darkened(.4)]))
-		draw_polygon(PackedVector2Array([a,b,e,d]),PackedColorArray([lit,dark,c.lightened(.67),lit]))
-		if abs((d-foot).cross(e-foot))>.2:
-			draw_polygon(PackedVector2Array([d,e,foot]),PackedColorArray([dark,lit,c.lightened(.73)]))
-		draw_polyline(PackedVector2Array([tip,a,d,foot]),Color(Color.WHITE,.62),1.15*k,true)
-		draw_line(a,b,Color(Color.WHITE,.76),k,true)
-	draw_line(tip+Vector2(-7,0)*k,tip+Vector2(7,0)*k,PAPER,k,true)
-	draw_line(tip+Vector2(0,-5)*k,tip+Vector2(0,6)*k,PAPER,k,true)
-
 func draw_unit(u):
 	var p=cell_center(u.pos)
 	if combat.busy():p+=combat.offset(self,u.id)
 	if u.type=="crystal":
+		sanctum.crystal(self,u,p)
 		if u.health<=0:
 			oval_stroke(p+Vector2(0,24),Vector2(36,14),BRONZE,4)
 			return
-		draw_crystal(u,p)
 		fx_renderer.crystal(self,u,p)
 		if not combat.busy() and not s.get("pending") and stage==ATTACK and u.id in s.attackTargets:oval_stroke(p,Vector2(53,34),RED,2.8)
 		return
 	var active=u.id==pick.get("id") or (stage==ATTACK and not s.order.is_empty() and u.id==s.order[0])
 	var can_strike=not s.get("pending") and stage==ATTACK and not s.result and u.id in s.attackTargets
 	var k=minf(1.0,row_step/73.0)*perspective(p.y)
+	if u.pos[1]==0 and absf(p.y-center.y)>205:k*=.92
 	if u.id==hovered.get("id") or u.id==inspected.get("id") or u.id==rail.hovered or active:k*=1.045
+	sanctum.mount(p,k,u.type,active and not combat.busy())
 	piece_art(u,definition(u),p,k,active and not combat.busy(),can_strike and not combat.busy())
 
 # The ghost is only a rendering of the draft. No unit instance is created here.
@@ -671,7 +624,7 @@ func draw_orders():
 
 func team(side):
 	var own=side==s.player
-	var color=AZURE if side==0 else RED
+	var color=AZURE if own else RED
 	var u=(combat.board if combat.busy() else units)["x"+str(side)]
 	var p=Vector2(24,676 if own else 31)
 	var role="我方" if own else ("AI" if s.settings.mode=="ai" else "对手")
@@ -712,7 +665,10 @@ func draw_turn():
 	label_at("坐标已开启" if show_coords else ("松开 Alt 淡化格线" if tactical else "按住 Alt 查看坐标"),Vector2(1487,32),16,Color("efe4cc"),body,1)
 
 func draw_resources():
-	var p=Vector2(38,761)
+	laurels()
+	var p=Vector2(38,763)
+	for i in 12:draw_circle(p+Vector2(6,0),24-i*1.5,Color(.08,.52,.96,.08))
+	ring(p+Vector2(6,0),22,GOLD,1.6)
 	var current=remaining()
 	var shell=Color("936d3e")
 	for side in [-1,1]:
@@ -732,7 +688,7 @@ func draw_resources():
 	if stage==PLAY and s.opening:
 		link(Rect2(35,818,181,47),"重选英雄","reselect",GOLD)
 	elif stage==PLAY and not s.heroes.is_empty():
-		label_at("候补",Vector2(37,835),16,DIM)
+		label_at("候补",Vector2(46,835),16,DIM)
 		for i in s.heroes.size():
 			var h=s.heroes[i]
 			var q=Vector2(106+48*i,835)
@@ -740,7 +696,7 @@ func draw_resources():
 			draw_circle(q,22,GOLD if over or queued(h.id) or pick.get("id")==h.id else Color("425469"))
 			portrait(definition(h),q,Vector2(20,20),Color.WHITE if over or usable(h) else Color("848b96"))
 	else:
-		label_at("手牌   %d / %d"%[s.hand.size(),s.limit],Vector2(36,836),16,DIM,body,0,false)
+		label_at("手牌   %d / %d"%[s.hand.size(),s.limit],Vector2(65,836),16,DIM,body,0,false)
 	if stage==PLAY and s.round==1 and s.mulligan>0:
 		var left=int(s.mulligan)-actions.filter(func(a):return a.get("kind")=="mulligan").size()
 		if left>0:button(Rect2(35,638,181,43),"换牌 · %d"%left,"mulligan",false,16)
@@ -1036,7 +992,7 @@ func draw_hand():
 	label_at(instructions(),Vector2(1448,766),16,PAPER,body,1)
 	var button_rect=Rect2(1325,788,245,57)
 	var focus=bind(button_rect,"submit")
-	var color=ACCENTS[stage].lightened(.18 if focus else 0)
+	var color=GOLD.lightened(.18 if focus else 0)
 	bevel_plate(button_rect.grow(5),Color("372515"),Color("dab16f"),18)
 	bevel_plate(button_rect,color.darkened(.34),Color("fff6db"),16)
 	bevel_plate(button_rect.grow(-3),color,Color("825b35"),14)
@@ -1066,7 +1022,8 @@ func buffer_target(pos):
 
 func battlefield():
 	draw_texture_rect(arena,SCREEN,false,Color("eeeef4"))
-	field_fx()
+	sanctum.sync(self)
+	sanctum.ambient(self)
 	draw_turn()
 
 	cursor_cell=null if combat.busy() else drop_cell(mouse)
@@ -1079,6 +1036,7 @@ func battlefield():
 	var pieces=combat.board.values() if combat.busy() else s.board.duplicate()
 	pieces.sort_custom(func(a,b):return cell_center(a.pos).y<cell_center(b.pos).y)
 	for u in pieces:draw_unit(u)
+	sanctum.finish()
 	if sequence and not rail.hand_view:
 		for u in pieces:rail.mark(self,u,cell_center(u.pos))
 		rail.rail(self)
@@ -1111,4 +1069,22 @@ func battlefield():
 	draw_hand_feedback()
 	draw_discard()
 
+
+
+func laurels():
+	var prev=Vector2(9,758)
+	for i in 21:
+		var t=i/20.0*PI*.5
+		var q=Vector2(9+206*(1-cos(t)),758+132*pow(sin(t),.64))
+		draw_line(prev,q,BRONZE,3,true)
+		draw_line(prev-Vector2.ONE,q-Vector2.ONE,GOLD,1,true)
+		if i>1 and i<19:
+			var d=(q-prev).normalized()
+			var v=d.rotated(.54 if i%2 else -.58)
+			var n=v.orthogonal()
+			var tip=q-v*21
+			draw_colored_polygon(PackedVector2Array([q,q-v*10+n*5,tip,q-v*9-n*4]),Color("956235") if i%3 else Color("317289"))
+			draw_polyline(PackedVector2Array([q,q-v*10+n*5,tip,q]),Color("d8b477") if i%3 else Color("8abac1"),1,true)
+		prev=q
+	gem(Vector2(22,826),5,GOLD)
 

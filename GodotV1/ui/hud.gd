@@ -100,11 +100,12 @@ func phase_rail(phase,round_number):
 		var on=i==phase
 		var tint=ACCENTS[i] if on else Color("9dabb7")
 		if on:
-			fade(Rect2(q-Vector2(62,26),Vector2(124,50)),Color(col,0),Color(col,.22))
+			bevel_plate(Rect2(q-Vector2(64,21),Vector2(128,42)),col.darkened(.75),col.darkened(.23),15)
+			fade(Rect2(q-Vector2(51,20),Vector2(102,40)),Color(col,0),Color(col,.22))
 			draw_line(q+Vector2(-60,24),q+Vector2(60,24),col,2.2,true)
 			gem(q+Vector2(0,24),5,col)
-		phase_symbol(i,q-Vector2(28,0),tint)
-		label_at(PHASES[i],q+Vector2(14,0),21 if on else 17,tint,display if on else body,1)
+		phase_symbol(i,q-Vector2(38,0),tint)
+		label_at(PHASES[i]+"阶段",q+Vector2(14,0),18 if on else 16,tint,display if on else body,1)
 		if i<2:gem(q+Vector2(71,0),4,col if i<phase else BRONZE)
 
 func phase_notice():
@@ -160,7 +161,7 @@ func back_design(r,c):
 func draw_stack(own):
 	var side=s.player if own else 1-s.player
 	var p=NEAR_STACK if own else FAR_STACK
-	var tint=AZURE if side==0 else RED
+	var tint=AZURE if own else RED
 	var n=int(s.stacks[side])
 	var box=Rect2(p-Vector2(38,51),Vector2(76,102))
 	var layers=mini(6,ceili(n/4.0))
@@ -170,7 +171,7 @@ func draw_stack(own):
 	if n:back_design(box,tint)
 	else:panel(box,Color("07121e99"),Color("efdaa888"),8)
 	bevel_plate(Rect2(p+Vector2(-57,50),Vector2(114,30)),Color("111b29fa"),Color("a88750"),10)
-	label_at(("牌堆" if own else "敌方")+"    %d"%n,p+Vector2(0,65),16,PAPER,body,1,false)
+	label_at(("我方牌库" if own else "敌方牌库")+"  %d"%n,p+Vector2(0,65),16,PAPER,body,1,false)
 
 func deal_progress(id):
 	var index=drawn.find(id)

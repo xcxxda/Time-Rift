@@ -26,16 +26,16 @@ func crest_wings(p,team):
 		var n=Vector2(sign_x,1)
 		var pts=[Vector2(27,-21)*n,Vector2(49,-18)*n,Vector2(67,-26)*n,Vector2(60,-6)*n,Vector2(44,8)*n,Vector2(22,7)*n]
 		metal_shape(p,pts,Color("633710"),Color("2b160b"),4)
-		metal_shape(p,pts,Color("915624"),Color("ffda8b"),1.7)
+		metal_shape(p,pts,Color("784622"),Color("ecbd77"),1.7)
 		draw_colored_polygon(PackedVector2Array([p+pts[1],p+pts[2],p+pts[3]]),Color("ffe097"))
 		draw_polyline(PackedVector2Array([p+Vector2(42,-9)*n,p+Vector2(52,-10)*n,p+Vector2(62,-19)*n]),team,3.5,true)
 
 func portrait_base(d,p,hero,team):
 	var rim=Color("ffce70") if hero else Color("c8d8e0")
-	var rad=Vector2(44,30) if hero else Vector2(36,28)
+	var rad=Vector2(46,29) if hero else Vector2(39,26)
 	if hero:crest_wings(p,team)
-	ellipse(p+Vector2(0,2),rad+Vector2(10,6),Color("150f0b"))
-	ellipse(p,rad+Vector2(8,5),rim.darkened(.44))
+	oval_stroke(p,rad+Vector2(9,6),Color("281f22"),2.2)
+	oval_stroke(p,rad+Vector2(7,5),rim.darkened(.44),2.3)
 	oval_stroke(p,rad+Vector2(8,5),rim,1.8)
 	ellipse(p,rad+Vector2(5,4),team.darkened(.25))
 	oval_stroke(p,rad+Vector2(4,3),team,2.3)
@@ -66,26 +66,45 @@ func fort_base(d,p,team):
 			panel(Rect2(q-Vector2(6,6),Vector2(12,12)),Color("886344"),Color("e2b786"),1)
 	draw_line(p+Vector2(-37,28),p+Vector2(37,28),team,4,true)
 
-func taunt_guard(p):
-	for side in [-1,1]:
-		var n=Vector2(side,1)
-		var pts=[Vector2(20,-24)*n,Vector2(64,-30)*n,Vector2(65,0)*n,Vector2(57,18)*n,Vector2(31,32)*n]
-		metal_shape(p,pts,Color("241b18"),Color("120b06"),5)
-		metal_shape(p,pts,Color("6f391a"),Color("ffb164"),2.5)
-		draw_line(p+Vector2(59,-22)*n,p+Vector2(59,3)*n,Color("ffa763"),2,true)
-
-func piece_states(p,u):
+var sanctum=preload("res://ui/sanctum.gd").new()
+const SIGILS=["追随移动","亡灵","特殊复活","攻城","远程","标记","受伤强化","亡语","追随强化","反击强化","追伤","追踪移动目标","死亡成长","反伤","范围伤害","免疫强制位移","远程减伤","远程反伤","强化反击","破嘲讽","小范围溅射","阵型辅助","治疗","阻挡移动","远程建筑","范围攻击","治疗建筑","召唤建筑","阻挡弹道","长射程","进阶","建筑协同","机动","区域控制","溅射","亡语协同"]
+const GLYPHS="随魂复城箭印怒亡猎反追踪长刺域锚御返击破溅阵愈阻塔爆泉召壁弓阶协迅控焰灵"
+func piece_states(p,u,origin,k):
+	var j=0
+	for word in u.keywords:
+		if word in ["嘲讽","圣盾"]:continue
+		var n=SIGILS.find(word)
+		if n<0:continue
+		var at=p+Vector2((-31 if j%2==0 else 31) if j<2 else 0,-23 if j<2 else -15+21*(j-2))
+		var c=Color.from_hsv(fmod(.53+n*.618,1),.47,.89)
+		sanctum.socket(origin+at*k,12*k,c)
+		var verts=[]
+		var sides=4+n%6
+		for i in sides:verts.append(Vector2.from_angle(TAU*i/sides-PI/2+n/6*.09)*11)
+		metal_shape(at+Vector2.DOWN*1.5,verts,INK,Color("22151a"),2.5)
+		metal_shape(at,verts,c.darkened(.69),c,1.35)
+		label_at(GLYPHS[n],at,12,PAPER,body,1)
+		sanctum.tips.append([origin+at*k,word,u.name,defs.get(u.get("defId",""),{}).get("effect_text","")])
+		j+=1
 	if "嘲讽" in u.keywords:
 		var q=p+Vector2(-50,-15)
+		sanctum.socket(origin+q*k,16*k,BRONZE)
 		draw_circle(q,14,Color("150e0af5"))
-		shield_outline(q,1.14,Color("ffb469"))
+		shield_outline(q+Vector2.DOWN*2,1.16,Color("714020"))
+		shield_outline(q,1.14,Color("ffce79"))
+		label_at("!",q,17,GOLD,latin,1)
+		sanctum.tips.append([origin+q*k,"嘲讽 · 普通攻击优先选择",u.name])
 	if u.divine:
 		oval_stroke(p,Vector2(62,35),Color("ffcc4744"),6)
 		oval_stroke(p,Vector2(61,35),Color("fff69f"),2)
 		var q=p+Vector2(50,-15)
+		sanctum.socket(origin+q*k,16*k,GOLD)
 		draw_circle(q,14,Color("241905"))
 		ring(q,12,Color("fff3a0"),2)
 		gem(q,9,Color("ffe786"))
+		sanctum.tips.append([origin+q*k,"圣盾 · 抵挡一次伤害",u.name])
+		for i in 5:
+			draw_circle(Vector2.from_angle(sanctum.clock*.7+i*1.257)*Vector2(61,35),1.7,Color("fff4bd"))
 	if not u.marks.is_empty():gem(p+Vector2(66,3),8,RED)
 	if u.get("equipment",[]).size():
 		var q=p+Vector2(-65,4)
@@ -96,18 +115,18 @@ func piece_states(p,u):
 func piece_art(u,d,p,k,active,targetable):
 	draw_set_transform(p,0,Vector2.ONE*k)
 	var zero=Vector2.ZERO
-	var team=Color("2ed9ff") if u.owner==0 else Color("ff5145")
-	for i in 6:ellipse(Vector2(4,20),Vector2(67-i*4,20-i*2),Color("06030522"))
+	var team=Color("55b9cf") if u.owner==s.player else Color("c65f62")
+	for i in 4:ellipse(Vector2(2,27),Vector2(57-i*4,15-i*2),Color("0603051a"))
 	if active or targetable:
 		var color=Color("fff299") if active else RED
 		oval_stroke(zero,Vector2(67,36),Color(color,.30),8)
 		oval_stroke(zero,Vector2(68,36),color,2.2)
-	if "嘲讽" in u.keywords:taunt_guard(zero)
+	
 	match u.type:
 		"hero":portrait_base(d,zero,true,team)
 		"building":fort_base(d,zero,team)
 		_:portrait_base(d,zero,false,team)
-	piece_states(zero,u)
+	piece_states(zero,u,p,k)
 	var x=46 if u.type!="minion" else 40
 	badge(Vector2(-x,17),16,maxi(0,int(u.attack+u.buff)),Color("b47416"))
 	badge(Vector2(x,17),16,u.health,Color("be2035"))
