@@ -11,6 +11,14 @@ import {decide,decks} from '../ai/policy.mjs'
 import {archive} from '../engine/replay.mjs'
 import {reach} from './reach.mjs'
 import {watchBattle} from './presentation.mjs'
+export function visibleOrder(g){
+  return g.order.flatMap(id=>{
+    const u=unit(g,id)
+    if(!u||!targets(g,u).length)return []
+    return [{id,owner:u.owner,name:u.name,defId:u.defId,speed:u.attack_speed,left:remaining(g,u),
+      health:u.health,power:power(u),legal:true,cells:reach(g,id,u.pos).cells}]
+  })
+}
 export const defaults=json('data/ui.json')
 // A custom list is validated like a built-in deck. Never trust client stats,
 // AI parameters or card descriptions, and never echo private lists back in view().
@@ -39,7 +47,7 @@ export function session(options={},prefix=randomUUID()+"/"){
     }))
   }
   const g=newGame(sides.map(d=>d.cards),{seed,cfg,map})
-  const drain=watchBattle(g)
+  const drain=watchBattle(g,()=>announced)
   let player=0,passing=false
   const cache=new Map()
   let version=-1
@@ -47,6 +55,12 @@ export function session(options={},prefix=randomUUID()+"/"){
     if(version!==g.seq){cache.clear();version=g.seq}
     if(!cache.has(id))cache.set(id,forecast(g,id))
     return cache.get(id)
+  }
+  // Capture before declare, including declarations suspended for hotseat handoff.
+  let announced=[]
+  function declare(p,target){
+    announced=visibleOrder(g)
+    engine.declare(g,p,target)
   }
   let timeline=[],round=0
   function combatView(frames){
@@ -133,7 +147,7 @@ export function session(options={},prefix=randomUUID()+"/"){
     }else if(g.pendingAttack)throw Error('请先决定是否反击')
     else if(g.phase==='COMBAT_RESOLUTION'){
       if(body.revision!==undefined&&body.revision!==g.seq)throw Error('行动已过期')
-      engine.declare(g,player,body.target)
+      declare(player,body.target)
     }
     else engine.submit(g,player,body.actions)
     while(!g.result){
@@ -149,7 +163,7 @@ export function session(options={},prefix=randomUUID()+"/"){
         continue
       }
       const choice=decide(g,p,sides[p].pressure)
-      if(g.phase==='COMBAT_RESOLUTION') engine.declare(g,p,choice)
+      if(g.phase==='COMBAT_RESOLUTION') declare(p,choice)
       else engine.submit(g,p,choice)
     }
     return info()

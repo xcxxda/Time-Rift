@@ -87,7 +87,8 @@ func enqueue(events,units):
 				if not u or not e.get("victim"):continue
 				at=maxf(at,maxf(free.get(id,0),free.get(e.target,0)))
 				if kind=="counter":at+=feel.v.gap_ms*.001
-				if e.get("forewarn",false):
+				elif attack:at=maxf(at,end)
+				if e.get("forewarn",false) and feel.v.telegraph:
 					at=maxf(at,end)
 					e.lead=(feel.v.focus_ms+feel.v.intent_ms)*.001
 					at+=e.lead

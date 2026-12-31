@@ -1,8 +1,14 @@
 extends RefCounted
 # Public order comes from the engine. The rail never sorts or spends attacks.
-var public_order=[]
-var playing=[]
-var active_id=""
+var slots=[]
+var selected_id=""
+var events=[]
+var cursor=0
+var before={}
+var anim_time=0.0
+var exits=[]
+var offset_x=0.0
+var seen_round=-1
 var scroll=0
 var hovered=""
 var hovered_target=""
@@ -17,6 +23,7 @@ const RAIL=Rect2(229,734,1080,150)
 const COUNT=10
 
 func reset(ui):
+	selected_id=""
 	hovered=""
 	hovered_target=""
 	hover_age=0
@@ -24,22 +31,30 @@ func reset(ui):
 	ready=false
 	hand_view=false
 	forecasting.clear()
-	if ui.stage!=ui.ATTACK or not ui.s.get("order",[]):return
+	if ui.stage!=ui.ATTACK or not ui.s.get("order",[]):
+		if not ui.combat.busy():clear()
+		return
 	current=ui.s.order[0]
-	var slots=ui.s.timeline
+	var next=eligible(ui.s)
+	if not ui.combat.busy():
+		seen_round=ui.s.round
+		change(ui,next,"pass")
 	scroll=0
 	for i in slots.size():
 		if slots[i].id==current:scroll=clampi(i-2,0,maxi(0,slots.size()-COUNT))
 
 func frame(i):
-	return Rect2(248+i*104,774,98,120)
+	return Rect2(248+offset_x+i*104,774,98,120)
 
 func step(ui,dt):
+	anim_time+=dt*ui.combat.SPEED[ui.combat.speed]
+	if ui.screen=="fight" and ui.combat.busy():sync(ui)
+
 	if ui.screen!="fight" or ui.stage!=ui.ATTACK or ui.s.result or ui.combat.busy():return
 	if ui.modal!="" or ui.feel.debug_open:return
 	focus_age+=dt*ui.combat.SPEED[ui.combat.speed]
 	var v=ui.feel.v
-	ready=focus_age>=(v.focus_ms+v.intent_ms+v.panel_ms)*.001
+	ready=focus_age>=(v.focus_ms+v.intent_ms*v.telegraph+v.panel_ms)*.001
 	var x=ui.cell_at(ui.mouse)
 	var id=ui.occupant(x).get("id","") if x!=null else ""
 	if id!=hovered_target:
@@ -50,22 +65,30 @@ func step(ui,dt):
 		forecasting[id]=ui.bridge.request({"forecast":id,"revision":ui.s.revision})
 
 func input(ui,e):
-	if ui.screen!="fight" or ui.stage!=ui.ATTACK or ui.s.result or ui.modal!="" or ui.combat.busy():return false
-	if e is InputEventKey and e.pressed and not e.echo and ui.s.pending and e.keycode in [KEY_R,KEY_F]:
+	if ui.screen!="fight" or ui.modal!="" or ui.feel.debug_open or ui.press:return false
+	if ui.combat.busy() and not slots:return false
+	if not ui.combat.busy() and (ui.stage!=ui.ATTACK or ui.s.result):return false
+	if not ui.combat.busy() and e is InputEventKey and e.pressed and not e.echo and ui.s.pending and e.keycode in [KEY_R,KEY_F]:
 		if ready:ui.answer_counter(e.keycode==KEY_R)
 		return true
 	if e is InputEventMouseButton and e.pressed and RAIL.has_point(e.position) and not hand_view:
+		if e.button_index==MOUSE_BUTTON_LEFT:
+			for i in mini(COUNT,slots.size()-scroll):
+				if frame(i).has_point(e.position):
+					var id=slots[i+scroll].id
+					selected_id="" if id==selected_id else id
+			return true
 		if e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
-			scroll=clampi(scroll+(1 if e.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1),0,maxi(0,ui.s.timeline.size()-COUNT))
+			scroll=clampi(scroll+(1 if e.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1),0,maxi(0,slots.size()-COUNT))
 			return true
 	return false
 
 func pick_hover(ui):
-	hovered=""
+	hovered=selected_id
 	if hand_view or ui.modal!="" or ui.dragging:return
-	for i in mini(COUNT,ui.s.timeline.size()-scroll):
+	for i in mini(COUNT,slots.size()-scroll):
 		if frame(i).has_point(ui.mouse):
-			hovered=ui.s.timeline[i+scroll].id
+			hovered=slots[i+scroll].id
 			break
 
 func status(slot):
@@ -97,37 +120,61 @@ func mark(ui,u,p):
 	if sym=="剑" or sym=="已":ui.phase_symbol(ui.ATTACK,at,col,.68)
 	else:ui.label_at(sym,at,13,col,ui.body,1,false)
 
-func rail(ui):
+func rail(ui,playing=false):
 	var s=ui.s
 	ui.draw_rect(Rect2(0,728,1600,172),Color("091221fa"))
 	ui.draw_line(Vector2(0,729),Vector2(1600,729),ui.GOLD,2)
-	ui.label_at("行动顺序",Vector2(113,773),22,ui.GOLD,ui.display,1)
-	ui.label_at("攻速从高到低",Vector2(113,809),16,ui.DIM,ui.body,1)
-	ui.label_at("滚轮翻页" if s.timeline.size()>COUNT else "悬停查看范围",Vector2(113,843),15,ui.DIM,ui.body,1)
-	for i in mini(COUNT,s.timeline.size()-scroll):
-		var slot=s.timeline[scroll+i]
+	var mine=slots.filter(func(t):return t.owner==s.player).size()
+	var total=slots.size()
+	var title="敌方行动中" if total and not mine else "行动顺序"
+	ui.label_at(title,Vector2(113,773),22,ui.GOLD,ui.display,1)
+	ui.label_at("剩余 %d  ·  我 %d  敌 %d"%[total,mine,total-mine],Vector2(113,809),16,ui.DIM,ui.body,1)
+	ui.label_at("滚轮翻页" if slots.size()>COUNT else "结算中" if playing else "悬停查看范围",Vector2(113,843),15,ui.DIM,ui.body,1)
+	for i in mini(COUNT,slots.size()-scroll):
+		var slot=slots[scroll+i]
 		var box=frame(i)
-		var active=slot.id==current
+		var active=i+scroll==0
 		var p=box.get_center()
 		var col=ui.AZURE if slot.owner==0 else ui.RED
 		var trim=ui.GOLD if active else col
 		var dead=slot.get("dead",false)
-		var alpha=1.0 if active or hovered==slot.id or (not slot.get("action") and not dead and not slot.get("skipped")) else ui.feel.v.spent
-		var slide=1-smoothstep(0,maxf(.001,ui.feel.v.slide_ms*.001),focus_age)
-		if not ui.combat.reduced:box.position.x+=slide*10
+		var progress=1.0 if ui.combat.reduced or not ui.feel.v.reflow else smoothstep(0,ui.feel.v.fill_ms*.001,anim_time)
+		var intro=1.0 if ui.combat.reduced or not ui.feel.v.reflow else smoothstep(0,maxf(.001,ui.feel.v.slide_ms*.001),anim_time)
+		var alpha=1.0 if before.has(slot.id) else .25+.75*intro
+		if not before.has(slot.id):box.position.x+=12*(1-intro)
+		if before.has(slot.id):box.position.x=lerpf(before[slot.id],box.position.x,progress)
+		var linked=not playing and (hovered==slot.id or hovered_target==slot.id)
+		if linked:trim=ui.PAPER
+		if active:
+			var k=1.0 if ui.combat.reduced else smoothstep(0,ui.feel.v.next_ms*.001,anim_time)
+			box=box.grow(2*k)
+		elif scroll+i==1:box=box.grow(1)
 		p=box.get_center()
 		ui.panel(box,Color("342917") if active else Color("111f31"),Color(trim,alpha),9,8 if active else 0,Color(ui.GOLD,.35))
 		var d=ui.defs.get(slot.get("defId",""),ui.catalog[58])
 		var face=p-Vector2(0,26)
-		ui.portrait(d,face,Vector2(28,28),Color(1,1,1,alpha))
+		ui.portrait(d,face,Vector2.ONE*(29+sin(ui.time*4) if active and not ui.combat.reduced else 27),Color(1,1,1,alpha))
 		ui.ring(face,29,Color(col,alpha),2)
 		ui.badge(face+Vector2(29,16),12,int(slot.speed),col)
 		ui.label_at(slot.name.split("·")[-1].left(6),p+Vector2(0,14),14,Color(ui.PAPER,alpha),ui.body,1,false)
 		var label="当前" if active else status(slot)
 		ui.label_at("%s %d/%d"%[label,0 if dead else slot.get("left",0),s.limitAttacks],p+Vector2(0,40),15,Color(trim,alpha),ui.body,1,false)
-		if hovered==slot.id:
+		if not playing and hovered==slot.id:
 			var text="%s   攻 %d   血 %d   攻速 %d   %s   可用 %d/%d"%[slot.name,slot.get("power",0),ui.units.get(slot.id,{}).get("health",0),slot.speed,status(slot),0 if dead else slot.get("left",0),s.limitAttacks]
 			tooltip(ui,text)
+	draw_exits(ui)
+	if playing:
+		ui.button(Rect2(1340,769,115,48),ui.combat.LABEL[ui.combat.speed],"speed",false,16)
+		ui.link(Rect2(1460,769,92,48),"设置","pause")
+		var text="即将行动   ·   "+slots[0].name if slots else "本次行动结算中"
+		for f in ui.combat.active:
+			if f.kind in ["attack","counter"]:
+				text=f.event.before.name+("  反击  " if f.kind=="counter" else "  攻击  ")+f.event.victim.name
+		if hovered in ui.combat.board:
+			var u=ui.combat.board[hovered]
+			text="%s · 攻 %d  血 %d  攻速 %d"%[u.name,u.attack+u.get("buff",0),u.health,u.attack_speed]
+		tooltip(ui,text)
+		return
 	if not s.pending:
 		ui.button(Rect2(1327,755,240,57),"跳过本次攻击","submit",false,18)
 		ui.link(Rect2(1321,827,72,45),"手牌","toggle_rail")
@@ -146,7 +193,7 @@ func result_line(row):
 
 func panel(ui,a,b,data,pending):
 	var v=ui.feel.v
-	var elapsed=focus_age-(v.focus_ms+v.intent_ms)*.001
+	var elapsed=focus_age-(v.focus_ms+v.intent_ms*v.telegraph)*.001
 	var dy=0.0 if not pending or ui.combat.reduced else 15*(1-smoothstep(0,maxf(.001,v.panel_ms*.001),elapsed))
 	var x=8 if ui.cell_center(b.pos).x>=800 else 1310
 	var p=Vector2(x,212+dy)
@@ -186,10 +233,10 @@ func paint(ui):
 	ui.oval_stroke(p,Vector2(72,39)*(1+.03*sin(ui.time*5)),ui.GOLD,2.4)
 	if d:
 		var b=ui.units[d.target]
-		if focus_age>=v.focus_ms*.001:
+		if v.telegraph and focus_age>=v.focus_ms*.001:
 			ui.aim_arrow(p,ui.cell_center(b.pos),ui.RED)
 			ui.oval_stroke(ui.cell_center(b.pos),Vector2(68,37),ui.RED,3)
-		if focus_age>=(v.focus_ms+v.intent_ms)*.001:panel(ui,a,b,d.preview,true)
+		if focus_age>=(v.focus_ms+v.intent_ms*v.telegraph)*.001:panel(ui,a,b,d.preview,true)
 		elif not hovered:tooltip(ui,a.name+"  准备攻击  "+b.name)
 	elif forecasting.has(hovered_target) and not hovered:
 		var data=forecasting[hovered_target]
@@ -201,46 +248,98 @@ func paint(ui):
 			tooltip(ui,"%s   ·   %s   ·   剩余攻击 %d/%d"%[slot.name,why,slot.left,ui.s.limitAttacks])
 	elif not hovered:tooltip(ui,a.name+"   ·   选择红色目标，或拖动发起攻击")
 
-# Replay the order from public frames, independently of the next decision.
-func prepare_playback(ui,events):
-	playing=[]
-	active_id=""
-	for e in events:
-		if e.type=="order":public_order=e.ids.duplicate()
-	if not ui.combat.timeline.any(func(f):return f.kind=="attack"):return
-	for id in public_order:
-		var u=ui.combat.board.get(id)
-		for f in ui.combat.timeline:
-			if f.id==id and f.event.get("before"):
-				u=f.event.before
-				break
-		if u:playing.append({"id":id,"unit":u})
+
+func eligible(state):
+	var valid={}
+	for t in state.timeline:
+		if t.get("legal") and t.get("left",0)>0 and not t.get("dead") and not t.get("skipped"):valid[t.id]=t
+	var result=[]
+	for id in state.order:
+		if valid.has(id):result.append(valid[id])
+	return result
+
+func change(ui,next,why):
+	var ids=next.map(func(t):return t.id)
+	var prev=slots.map(func(t):return t.id)
+	if ids==prev:
+		slots=next
+		return
+	before={}
+	for i in mini(COUNT,slots.size()-scroll):
+		var slot=slots[i+scroll]
+		var r=frame(i)
+		before[slot.id]=r.position.x
+		if slot.id not in ids and ui.feel.v.reflow and not ui.combat.reduced:
+			exits.append({"slot":slot,"pos":r.get_center(),"why":why,"start":ui.time})
+	slots=next
+	offset_x=maxi(0,COUNT-slots.size())*52
+	scroll=0
+	anim_time=0
+
+func draw_exits(ui):
+	for i in range(exits.size()-1,-1,-1):
+		var e=exits[i]
+		var t=(ui.time-e.start)*1000*ui.combat.SPEED[ui.combat.speed]/(ui.feel.v.exit_ms+(40 if e.why=="death" else 0))
+		if t>=1 or ui.combat.reduced or not ui.feel.v.reflow:
+			exits.remove_at(i)
+			continue
+		var pos=e.pos+Vector2(-35*t,-26-31*t)
+		var col={"death":ui.RED,"counter":ui.AZURE,"attack":ui.GOLD}.get(e.why,ui.DIM)
+		ui.portrait(ui.defs.get(e.slot.defId,ui.catalog[58]),pos,Vector2.ONE*(27-13*t),Color(1,1,1,(1-t)*ui.feel.v.spent))
+		ui.ring(pos,28-12*t,Color(col,1-t),2)
+		if e.why=="counter":
+			ui.ring(pos,30+7*t,Color(ui.GOLD,1-t),2)
+			ui.label_at("反击",pos,15,Color(ui.PAPER,1-t),ui.body,1)
+		if e.why=="death":
+			for j in 7:ui.draw_circle(pos+Vector2.from_angle(j*.9)*(22+36*t),3,Color(col,1-t))
+
+func clear():
+	slots=[]
+	exits.clear()
+	events=[]
+	scroll=0
+	hovered=""
+	selected_id=""
+	seen_round=-1
+
+func prepare_playback(ui,frames):
+	events=[]
+	cursor=0
+	for f in ui.combat.timeline:
+		if f.kind=="attack":
+			events.append([f.start-f.event.get("lead",0),f.event.get("lineup",[]),f.event.round])
+		if f.kind in ["attack","counter","death"]:
+			events.append([f.start+f.hit if f.kind!="death" else f.start,f.id,f.kind])
+	if events and events[0][1] is Array and events[0][2]!=seen_round:
+		slots=[]
+		exits.clear()
+		scroll=0
+	sync(ui)
+
+func sync(ui):
+	while cursor<events.size() and events[cursor][0]<=ui.combat.clock+.00001:
+		var e=events[cursor]
+		cursor+=1
+		if e[1] is Array:
+			seen_round=e[2]
+			change(ui,e[1],"pass")
+		else:change(ui,slots.filter(func(t):return t.id!=e[1]),e[2])
+
+func finish(ui):
+	sync(ui)
+	if ui.stage==ui.ATTACK and not ui.s.result:
+		seen_round=ui.s.round
+		change(ui,eligible(ui.s),"pass")
+	else:clear()
 
 func playback(ui):
-	var q=ui.combat
-	var spent={}
-	var exits={}
-	for i in q.index:
-		var f=q.timeline[i]
-		if f.kind in ["attack","counter"]:
-			spent[f.id]=f.kind
-			active_id=f.id
-		if f.kind=="death":exits[f.id]=clampf((q.clock-f.start)/f.length,0,1)
-	if q.index<q.timeline.size():
-		var f=q.timeline[q.index]
-		if f.kind=="attack" and f.start-q.clock<=f.event.get("lead",0):active_id=f.id
-	if not active_id:return
-	var idx=playing.find_custom(func(slot):return slot.id==active_id)
-	var start=clampi(idx-4,0,maxi(0,playing.size()-12))
-	for i in mini(12,playing.size()-start):
-		var slot=playing[start+i]
-		var u=slot.unit
-		var id=slot.id
-		var fade=exits.get(id,0.0)
-		var p=Vector2(800+(i-(mini(12,playing.size())-1)*.5)*76,743)
-		var alpha=(1-fade)*(ui.feel.v.spent if spent.has(id) and active_id!=id else 1.0)
-		if not ui.combat.reduced:p.y+=fade*15
-		var col=ui.GOLD if id==active_id else (ui.RED if u.owner else ui.AZURE)
-		ui.portrait(ui.definition(u),p,Vector2(25,25),Color(1,1,1,alpha))
-		ui.ring(p,26,Color(col,alpha),3 if id==active_id else 1.3)
-		if id in spent:ui.label_at("反" if spent[id]=="counter" else "攻",p+Vector2(21,14),16,Color(col,alpha),ui.body,1)
+	sync(ui)
+	if not slots and not exits:return false
+	pick_hover(ui)
+	for slot in slots:
+		if slot.id!=hovered or not ui.combat.board.has(slot.id):continue
+		var u=ui.combat.board[slot.id]
+		ui.oval_stroke(ui.cell_center(u.pos),Vector2(66,37),ui.GOLD,2)
+		for cell in slot.get("cells",[]):ui.draw_polyline(ui.ground_hex(cell),Color(ui.GOLD,.6),1.4,true)
+	rail(ui,true)
+	return true

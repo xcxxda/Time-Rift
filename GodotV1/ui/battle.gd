@@ -45,6 +45,7 @@ var tactical=false
 var hex_cache={}
 var edge_cache={}
 var buffered={}
+var smart=preload("res://ui/smart_move.gd").new()
 var rail=preload("res://ui/battle_timeline.gd").new()
 
 func configure_field():
@@ -313,11 +314,12 @@ func show_reach():
 	var actor={}
 	var pos=null
 	var x=cursor_cell
-	if rail.hovered in units:
+	if stage==ATTACK and rail.hovered in units:
 		actor=units[rail.hovered]
 	elif inspected:
 		actor=inspected
 	elif stage==MOVE and pick:
+		if not feel.v.predict:return
 		actor=units[pick.id]
 		if x!=null and occupant(x).is_empty() and legal(x,{}):
 			pos=x
@@ -349,7 +351,7 @@ func show_reach():
 	range_data=reach_cache[address]
 	var enemy=actor.owner!=s.player
 	var c=RED if enemy else Color("ffcc81")
-	var alpha=.16+.026*sin(time*3.5)
+	var alpha=feel.v.threat if range_landing else .16+.026*sin(time*3.5)
 	for dest in range_data.cells:
 		var polygon=ground_hex(dest).duplicate()
 		var p=cell_center(dest)
@@ -368,7 +370,7 @@ func reach_label():
 	var c=RED if u.owner!=s.player else Color("ffcc81")
 	var name_text=u.name.split("·")[-1]
 	var pattern={"line":"直线","area":"范围","piercing":"贯穿","melee":"近战","none":"无攻击"}.get(u.pattern,"普通")
-	var desc="落点射程" if range_landing else "攻击范围"
+	var desc="预计射程" if range_landing else "攻击范围"
 	var text=pattern+"   ·   %d 格"%u.range
 	if not range_data.cells:text="无可攻击区域"
 	elif u.used>0 and not range_data.targets:text+="   ·   已行动"
@@ -403,7 +405,14 @@ func draw_tile(x):
 			draw_colored_polygon(pts.slice(0,6),Color("ffefe320"))
 			draw_polyline(pts,Color("110e0ced"),2,true)
 
-	if combat.busy() or not legal(x,u):return
+	if combat.busy():return
+	if stage==MOVE and pick:
+		if s.moves[pick.id].has(key(x)) and not same(x,units[pick.id].pos):
+			draw_colored_polygon(pts.slice(0,6),Color(AZURE,feel.v.field))
+			draw_polyline(pts,Color(AZURE,.73),1.8,true)
+		elif u and u.type=="building":draw_polyline(pts,Color(RED,.42),2,true)
+		if not u:return
+	if not legal(x,u):return
 	# For a spell with unrestricted reach, show the area under the cursor
 	# instead of lighting up every cell on the battlefield.
 	if stage==PLAY and pick and not over and not pick.has("pos"):
@@ -516,6 +525,7 @@ func draw_unit(u):
 func ghost(d,p,locked=false,blocked=false):
 	var accent=RED if blocked else (Color("75f3d0") if locked else GOLD)
 	var alpha=.40 if blocked else (.66 if locked else .54)
+	if stage==MOVE:alpha=feel.v.shade
 	var r=radius*.70
 	var rad=Vector2(46,r) if d.type!="minion" else Vector2(40,r-3)
 	ellipse(p,rad+Vector2(6,4),Color(accent,.16))
@@ -576,6 +586,9 @@ func draw_preview():
 	if not pick:return
 	var x=cursor_cell
 	var source=units[pick.id] if stage==MOVE else selected
+	if smart.active(self):
+		smart.preview(self,source,x)
+		return
 	var d=live_card(source) if stage==MOVE else definition(source)
 	var valid=x!=null and legal(x,occupant(x))
 	if not valid:
@@ -638,7 +651,7 @@ func draw_orders():
 				draw_dashed_line(prev,next,RED if a.has("follow") else GOLD,3,8)
 				prev=next
 			if not a.has("follow") and occupant(target).is_empty():
-				ghost(live_card(units[a.id]),dest,true)
+				if not smart.feedback.any(func(f):return f.u.id==a.id):ghost(live_card(units[a.id]),dest,true)
 				continue
 		if stage==PLAY and a.get("pos"):
 			for card in s.hand:
@@ -1031,7 +1044,7 @@ func draw_hand():
 	phase_symbol(stage,button_rect.get_center()-Vector2(62,0),INK)
 	label_at(txt,button_rect.get_center()+Vector2(15,0),21,INK,display,1,false)
 
-	if pick or not actions.is_empty():
+	if pick or not actions.is_empty() or (stage==MOVE and smart.history):
 		link(Rect2(1322,851,90,44),"撤销","undo")
 	else:
 		link(Rect2(1322,851,90,44),"记录","log")
@@ -1057,6 +1070,7 @@ func battlefield():
 	draw_turn()
 
 	cursor_cell=null if combat.busy() else drop_cell(mouse)
+	if smart.active(self):cursor_cell=smart.resolve(self,mouse,smart.force)
 	hovered={}
 	var sequence=stage==ATTACK and not s.result and s.order and not combat.busy()
 	if sequence:rail.pick_hover(self)
@@ -1080,7 +1094,7 @@ func battlefield():
 		fx_renderer.paint(self)
 		draw_discard()
 		fade(Rect2(0,713,1600,187),Color("09101c00"),Color("09101cfb"))
-		rail.playback(self)
+		if rail.playback(self):return
 		bevel_plate(Rect2(577,777,446,66),Color("0b1524f5"),BRONZE)
 		label_at("战斗结算",Vector2(664,805),19,GOLD,display,1)
 		draw_line(Vector2(604,830),Vector2(604+392*clampf(combat.clock/maxf(.001,combat.end),0,1),830),GOLD,2,true)
@@ -1088,6 +1102,7 @@ func battlefield():
 		link(Rect2(902,787,92,35),"设置","pause")
 		return
 	draw_orders()
+	if stage==MOVE:smart.animate(self)
 	draw_hand()
 	if sequence:button(Rect2(26,619,177,49),"返回行动顺序","toggle_rail")
 	if not inspected:draw_preview()

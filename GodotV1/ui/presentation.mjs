@@ -6,13 +6,14 @@ function snapshot(u){
 }
 const changes=new Set(['attack','counter','damage','shield','heal','gainShield','buff','mark','equip',
   'death','deathrattle','evolve','revive','summon','teleport','move','step','fatigue'])
-export function watchBattle(g){
+export function watchBattle(g,announced=()=>[]){
   let pending=[]
   const previous=new Map(g.board.map(u=>[u.id,snapshot(u)]))
   const steps=new Map()
   g.observe=e=>{
     if(e.privateTo!==null)return
     const frame=structuredClone(e)
+    if(e.type==='attack'||e.type==='pass')frame.lineup=announced()
     pending.push(frame)
     if(e.type==='kill')frame.pos=previous.get(e.target)?.pos
     if(!changes.has(e.type))return
